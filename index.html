@@ -1144,6 +1144,17 @@
           "Need a quick joke, a random fact, or a fresh idea to try out?"
         ]
       };
+      function cleanReply(raw) {
+        return String(raw || '')
+          .replace(/```[\s\S]*?```/g, '')
+          .replace(/^\s*#{1,6}\s*/gm, '')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/\*([^*]+)\*/g, '$1')
+          .replace(/^\s*---+\s*$/gm, '')
+          .replace(/\s*\*\s+/g, '\n• ')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
       function smartLocalReply(promptText, targetRoom) {
         var t = String(promptText || '').toLowerCase();
         var pool = BANK.chat;
@@ -1231,7 +1242,7 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
           }).then(function (data) {
-            var x = (data && data.reply || '').trim();
+            var x = cleanReply(data && data.reply || '');
             if (!x) throw new Error('Empty reply');
             return x;
           }).catch(function () {
@@ -1242,7 +1253,7 @@
             if (!s) return smartLocalReply(task, room);
             var ctx = list.slice(-10).map(function (m) { return (m.ai ? 'Pal: ' : 'Person: ') + m.text }).join('\n');
             return s(isReply ? SYS + '\n\nRoom: ' + room + '.\nConversation so far:\n' + ctx + '\n\nThe person just wrote: ' + task : SYS + '\n\nRoom: ' + room + '. Recent messages (do not repeat them):\n' + ctx + '\n\nTask: ' + task, { cache: false }).then(function (r) {
-              var x = (r && r.text || '').trim();
+              var x = cleanReply(r && r.text || '');
               return x || smartLocalReply(task, room);
             }).catch(function () {
               return smartLocalReply(task, room);
@@ -1450,7 +1461,7 @@
         return user && user.id ? user.id() : null;
       }).then(function (id) {
         me = id || '';
-        setStatus(db ? 'Live with everyone here' : 'Offline mode: chats stay on this device');
+        setStatus(db ? 'Live with everyone here' : (AI_ENDPOINT ? 'Fluffy Pal online (local room history)' : 'Offline mode: chats stay on this device'));
         open(room);
       });
     })();
