@@ -248,14 +248,6 @@
       margin-right: 6px
     }
 
-    .paw {
-      font-size: 17px
-    }
-
-    .in .paw {
-      filter: hue-rotate(190deg) saturate(1.6)
-    }
-
     .meta {
       margin-left: auto;
       font-size: 13px;
@@ -268,32 +260,6 @@
     .out .meta::after {
       content: " ✓✓";
       color: #d1357c
-    }
-
-    .typing span {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin: 4px 2px;
-      border-radius: 50%;
-      background: var(--ink);
-      opacity: .5;
-      animation: bn 1s infinite
-    }
-
-    .typing span:nth-child(2) {
-      animation-delay: .15s
-    }
-
-    .typing span:nth-child(3) {
-      animation-delay: .3s
-    }
-
-    @keyframes bn {
-      50% {
-        transform: translateY(-6px);
-        opacity: 1
-      }
     }
 
     .bar {
@@ -524,7 +490,8 @@
     }
 
     body {
-      background: var(--c2)
+      background: var(--c2);
+      overflow: hidden
     }
 
     .app {
@@ -584,7 +551,7 @@
       right: 0;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       padding: 10px;
       padding-top: calc(10px + env(safe-area-inset-top, 0px));
       background: var(--n), linear-gradient(#ff8cc6, #b36cff);
@@ -593,15 +560,30 @@
     }
 
     .selbar[hidden],
-    .sheet[hidden] {
+    .sheet[hidden],
+    .tabs[hidden],
+    .storybar[hidden],
+    .replybar[hidden],
+    .auth[hidden] {
       display: none
     }
 
     .selbar b {
       flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       color: #fff;
-      font-size: 20px;
+      font-size: 15px;
       text-shadow: 0 2px 0 rgba(20, 35, 90, .4)
+    }
+
+    .selbar .puff {
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      position: relative
     }
 
     .b.sel {
@@ -613,7 +595,8 @@
     .b {
       -webkit-user-select: none;
       user-select: none;
-      -webkit-touch-callout: none
+      -webkit-touch-callout: none;
+      touch-action: pan-y
     }
 
     .sheet {
@@ -653,18 +636,10 @@
       padding: 6px 16px
     }
 
-    .tabs[hidden] {
-      display: none
-    }
-
     .storybar {
       position: relative;
       z-index: 2;
       padding: 0 12px 2px
-    }
-
-    .storybar[hidden] {
-      display: none
     }
 
     .storybar input {
@@ -684,10 +659,6 @@
       padding: 0 0 4px
     }
 
-    body {
-      overflow: hidden
-    }
-
     .msgs {
       min-height: 0
     }
@@ -698,26 +669,6 @@
 
     .field {
       min-width: 0
-    }
-
-    .selbar .puff {
-      width: 38px;
-      height: 38px;
-      font-size: 17px;
-      gap: 0
-    }
-
-    .selbar b {
-      font-size: 17px
-    }
-
-    .selbar {
-      gap: 6px
-    }
-
-    .selbar .puff,
-    #selmode {
-      position: relative
     }
 
     .selbar .puff:hover::after,
@@ -756,10 +707,6 @@
 
     .puff[hidden] {
       display: none
-    }
-
-    .b {
-      touch-action: pan-y
     }
 
     .rq {
@@ -822,10 +769,6 @@
       background: rgba(255, 255, 255, .88)
     }
 
-    .replybar[hidden] {
-      display: none
-    }
-
     .rbody {
       flex: 1;
       min-width: 0;
@@ -855,20 +798,6 @@
       position: relative
     }
 
-    .selbar .puff {
-      width: 34px;
-      height: 34px;
-      font-size: 16px
-    }
-
-    .selbar b {
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 15px
-    }
-
     .msgs>:first-child {
       margin-top: auto
     }
@@ -892,10 +821,6 @@
       overflow: auto;
       background: var(--n), linear-gradient(160deg, var(--c1), var(--c2) 60%, var(--c3));
       background-blend-mode: soft-light, normal
-    }
-
-    .auth[hidden] {
-      display: none
     }
 
     .acard {
@@ -1007,14 +932,16 @@
     </defs>
   </svg>
 
-  <div class="app">
+  <div class="app" id="app">
     <div class="auth" id="auth" hidden>
       <form class="acard" id="aform" onsubmit="return false">
         <div style="text-align:center;font-size:46px">🐾</div>
         <h1 id="atitle">Welcome to Fluffy</h1>
         <p class="asub">Your all-time friend</p>
-        <div class="aseg"><button type="button" class="tab" id="amc" aria-pressed="true">Create account</button><button
-            type="button" class="tab" id="aml" aria-pressed="false">Log in</button></div>
+        <div class="aseg">
+          <button type="button" class="tab" id="amc" aria-pressed="true">Create account</button>
+          <button type="button" class="tab" id="aml" aria-pressed="false">Log in</button>
+        </div>
         <input id="au" placeholder="Username" maxlength="20" autocomplete="username" aria-label="Username">
         <input id="ap" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"
           aria-label="Password">
@@ -1023,6 +950,7 @@
         <p class="anote">Your account is saved on this device only.</p>
       </form>
     </div>
+
     <span class="deco" style="top:104px;left:8px">🦇</span>
     <span class="deco" style="top:92px;right:14px;font-size:40px">🌙</span>
     <span class="deco" style="top:38%;left:42%;font-size:22px">⭐</span>
@@ -1046,16 +974,20 @@
     <span class="deco" style="top:56%;left:64px;font-size:56px">🎃</span>
 
     <header>
-      <div class="puff" id="av" aria-hidden="true" style="width:50px;height:50px;cursor:default"><svg
-          viewBox="0 0 100 100" width="40" height="40" style="color:#6b95ea">
+      <div class="puff" id="av" aria-hidden="true" style="width:50px;height:50px;cursor:default">
+        <svg viewBox="0 0 100 100" width="40" height="40" style="color:#6b95ea">
           <use href="#dog" />
-        </svg></div>
-      <div class="who"><b id="ttl">Fluffy Hangout 🧸</b><small><span class="dot"></span><span
-            id="stt">Connecting…</span></small></div>
+        </svg>
+      </div>
+      <div class="who">
+        <b id="ttl">Fluffy Hangout 🧸</b>
+        <small><span class="dot"></span><span id="stt">Ready offline</span></small>
+      </div>
       <button class="puff" id="profbtn" data-tip="Account" title="Account" aria-label="Account">👤</button>
       <button class="puff" id="selmode" data-tip="Select messages" title="Select messages"
         aria-label="Select messages">☑️</button>
     </header>
+
     <div class="selbar" id="selbar" hidden>
       <button class="puff" id="selx" data-tip="Cancel" title="Cancel" aria-label="Cancel selection">✕</button>
       <b id="selcount">0 selected</b>
@@ -1066,10 +998,13 @@
       <button class="puff" id="selfwd" data-tip="Forward" title="Forward" aria-label="Forward">↪️</button>
       <button class="puff" id="seldel" data-tip="Delete" title="Delete" aria-label="Delete">🗑</button>
     </div>
+
     <div class="sheet" id="sheet" hidden>
       <div class="card" id="card"></div>
     </div>
+
     <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
+
     <div class="storybar" id="storybar" hidden>
       <input id="sname" placeholder="Who are you chatting with? Pick or type a name" maxlength="30" autocomplete="off"
         aria-label="Chat partner name">
@@ -1078,24 +1013,27 @@
 
     <main class="msgs" id="msgs" aria-live="polite"></main>
     <nav class="tabs" id="chips" aria-label="Ask Fluffy Pal to post"></nav>
+
     <nav class="tabs" id="sendas" aria-label="Who is sending" hidden>
       <button type="button" class="tab" id="asme" aria-pressed="true">🙋 Me</button>
       <button type="button" class="tab" id="asthem" aria-pressed="false">💬 Them</button>
       <button type="button" class="tab" id="aflip" aria-pressed="false">⇄ Switch each time</button>
       <button type="button" class="tab" id="aclr">🧹 Clear</button>
     </nav>
+
     <div class="emo" id="emo"></div>
 
     <div class="replybar" id="replybar" hidden>
-      <div class="rbody"><b id="rbn"></b><span id="rbt"></span></div><button type="button" class="puff" id="rbx"
-        data-tip="Cancel reply" title="Cancel reply" aria-label="Cancel reply">✕</button>
+      <div class="rbody"><b id="rbn"></b><span id="rbt"></span></div>
+      <button type="button" class="puff" id="rbx" data-tip="Cancel reply" title="Cancel reply"
+        aria-label="Cancel reply">✕</button>
     </div>
+
     <form class="bar" id="form" onsubmit="return false">
       <div class="field">
         <button type="button" class="puff" id="emoBtn" aria-label="Emoji">🙂</button>
         <input id="inp" placeholder="Type a message" autocomplete="off" aria-label="Message">
         <button type="button" class="puff" aria-label="Fluffy keyboard" id="kbBtn">⌨️</button>
-
       </div>
       <button type="submit" class="puff" id="send" aria-label="Send"
         style="width:50px;height:50px;font-size:22px">🐾</button>
@@ -1106,332 +1044,745 @@
 
   <script>
     (function () {
-      var $ = function (i) { return document.getElementById(i) };
-      var msgsEl = $('msgs'), inp = $('inp'), kb = $('kb'), emo = $('emo'), tabs = $('tabs'), chips = $('chips'), stt = $('stt');
-      var ROOMS = [['chat', '💬', 'Chat'], ['jokes', '😂', 'Jokes'], ['facts', '🧠', 'Facts'], ['ideas', '💡', 'Ideas'], ['advice', '🫶', 'Advice'], ['story', '🎭', 'Story']];
+      var $ = function (i) { return document.getElementById(i); };
+      var appEl = $('app'), msgsEl = $('msgs'), inp = $('inp'), kb = $('kb'), emo = $('emo'),
+        tabs = $('tabs'), chips = $('chips'), stt = $('stt'), storybar = $('storybar'),
+        sname = $('sname'), namesBar = $('names'), sendas = $('sendas'), replybar = $('replybar'),
+        selbar = $('selbar'), sheet = $('sheet'), card = $('card'), authEl = $('auth');
+
+      var ROOMS = [
+        ['chat', '💬', 'Chat'],
+        ['jokes', '😂', 'Jokes'],
+        ['facts', '🧠', 'Facts'],
+        ['ideas', '💡', 'Ideas'],
+        ['advice', '🫶', 'Advice'],
+        ['story', '🎭', 'Story']
+      ];
+
       var KIND = [
-        ['😂 Joke', 'Tell one fresh, clean, real-world joke about everyday life, work, school or tech. Give only the joke.'],
-        ['🧠 Fact', 'Share one surprising, well-established true fact about the real world, plus one sentence on why it matters.'],
-        ['💡 Idea', 'Suggest one specific, practical, creative idea someone could try this week (a project, habit, side hustle or gift).'],
-        ['🫶 Advice', 'Give one piece of practical, kind life advice. If it touches health, money or legal matters, remind people to check with a professional.']];
-      var SYS = 'You are Fluffy Pal, an assistant in a community chat. Answer directly and accurately. Lead with the answer. No greetings, small talk, filler, compliments or follow-up questions unless the answer needs one. Keep it short (1 to 3 sentences) unless the question needs more. Plain text, no markdown, no emojis. If you are unsure, say so briefly. Never share hateful, sexual or harmful content.';
-      var room = 'chat', db = null, user = null, me = '', unsub = null, local = {}, list = [], names = {}, busy = false, base = 'Connecting…', shift = false, sp = null;
-      function use(n) { return (window.claude && window.claude.use ? window.claude.use(n) : Promise.resolve(null)).catch(function () { return null }) }
-      function getSample() { if (!sp) sp = use('sample'); return sp }
-      function setStatus(t) { base = t; if (!busy) stt.textContent = t }
-      function setBusy(b) { busy = b; stt.textContent = b ? 'Fluffy Pal is typing…' : base;[].forEach.call(chips.children, function (c) { c.disabled = b }) }
-      function hm(ts) { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) }
+        ['😂 Joke', 'Tell me a clean joke'],
+        ['🧠 Fact', 'Share a surprising fact'],
+        ['💡 Idea', 'Give me a creative idea'],
+        ['🫶 Advice', 'Give me practical advice']
+      ];
+
+      var BANK = {
+        jokes: [
+          "Why did the computer go to the doctor? Because it caught a virus.",
+          "Why don't programmers like nature? Too many bugs.",
+          "What do you call a sleeping dinosaur? A dino-snore.",
+          "Why did the bicycle fall over? Because it was two-tired."
+        ],
+        facts: [
+          "Octopuses have three hearts and blue copper-based blood. Two hearts pump blood to the gills while the third pumps it to the rest of the body.",
+          "Honey never spoils when stored properly—sealed pots of honey thousands of years old have been found still edible.",
+          "A day on Venus is longer than a year on Venus because it rotates on its axis so slowly."
+        ],
+        ideas: [
+          "Build a tiny daily gratitude or win log in a pocket notebook and write one line every night for two weeks.",
+          "Pick one repetitive task you do on your phone or computer this week and turn it into a 3-step shortcut or checklist.",
+          "Host a low-cost swap night with friends where everyone brings one book, game, or item they no longer use."
+        ],
+        advice: [
+          "Start with a 5-minute version of the task you are putting off—momentum usually follows once the friction is gone. For health, money, or legal questions, check with a qualified professional.",
+          "Protect one quiet block of time each day with notifications off so your attention isn't fragmented from the start. For health, money, or legal questions, check with a qualified professional.",
+          "When you feel stuck on a big problem, write down the smallest testable next step instead of planning the whole thing in your head."
+        ],
+        chat: [
+          "I'm right here in Fluffy Chat. Ask for a joke, a fact, a project idea, or practical advice anytime.",
+          "Sounds good. Tell me what you're working on or tap one of the prompt chips below.",
+          "Got it! Want a quick joke, a random fact, or a fresh idea to try out?"
+        ]
+      };
+
+      var USERS_KEY = "fluffy_users_v1";
+      var SESSION_KEY = "fluffy_session_v1";
+      var DATA_PREFIX = "fluffy_room_v1_";
+
+      var room = "chat", session = null, list = [], sel = {}, replyTarget = null,
+        storyMode = "me", storyPartner = "Alex", busy = false, base = "Ready offline",
+        shift = false, kbSym = false;
+
+      function uid() {
+        return Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function setStatus(t) {
+        base = t;
+        if (!busy) stt.textContent = t;
+      }
+
+      function setBusy(b) {
+        busy = b;
+        stt.textContent = b ? "Fluffy Pal is typing…" : base;
+        [].forEach.call(chips.children, function (c) { c.disabled = b; });
+      }
+
+      function hm(ts) {
+        return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+      }
+
+      function storageKey(r) {
+        var who = (session && session.user) ? session.user : "guest";
+        return DATA_PREFIX + who + "_" + r;
+      }
+
+      function loadRoom(r) {
+        try {
+          var raw = localStorage.getItem(storageKey(r));
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveRoom(r, items) {
+        try {
+          localStorage.setItem(storageKey(r), JSON.stringify(items));
+        } catch (e) { }
+      }
+
+      function loadUsers() {
+        try {
+          var raw = localStorage.getItem(USERS_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveUsers(u) {
+        try {
+          localStorage.setItem(USERS_KEY, JSON.stringify(u));
+        } catch (e) { }
+      }
+
+      function setSession(u) {
+        session = u;
+        try {
+          if (u) localStorage.setItem(SESSION_KEY, JSON.stringify(u));
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (e) { }
+      }
+
+      function localFluffyReply(promptText, targetRoom) {
+        var t = (promptText || "").toLowerCase();
+        var pool = BANK.chat;
+        if (targetRoom === "jokes" || t.indexOf("joke") > -1 || t.indexOf("funny") > -1) {
+          pool = BANK.jokes;
+        } else if (targetRoom === "facts" || t.indexOf("fact") > -1 || t.indexOf("true") > -1) {
+          pool = BANK.facts;
+        } else if (targetRoom === "ideas" || t.indexOf("idea") > -1 || t.indexOf("project") > -1) {
+          pool = BANK.ideas;
+        } else if (targetRoom === "advice" || t.indexOf("advice") > -1 || t.indexOf("help") > -1 || t.indexOf("tip") > -1) {
+          pool = BANK.advice;
+        } else if (t.indexOf("hi") === 0 || t.indexOf("hello") === 0 || t.indexOf("hey") === 0) {
+          return "Hey! Ask me for a joke, a fun fact, a creative idea, or some everyday advice.";
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function selIds() {
+        return Object.keys(sel).filter(function (k) { return sel[k]; });
+      }
+
+      function updateBar() {
+        var ids = selIds();
+        if (!ids.length) {
+          selbar.hidden = true;
+          return;
+        }
+        selbar.hidden = false;
+        $('selcount').textContent = ids.length + " selected";
+        $('selreply').hidden = ids.length !== 1;
+        $('selrx').hidden = ids.length !== 1;
+      }
+
+      function toggleSelect(id) {
+        if (!id) return;
+        if (sel[id]) delete sel[id];
+        else sel[id] = true;
+        render();
+      }
+
+      function bindSel(el, id) {
+        var timer = null, startX = 0, startY = 0, moved = false;
+        el.addEventListener("pointerdown", function (e) {
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          if (selIds().length) return;
+          timer = setTimeout(function () {
+            moved = true;
+            toggleSelect(id);
+          }, 450);
+        });
+        el.addEventListener("pointermove", function (e) {
+          if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+            moved = true;
+            clearTimeout(timer);
+          }
+        });
+        el.addEventListener("pointerup", function (e) {
+          clearTimeout(timer);
+          if (selIds().length && !moved) {
+            e.preventDefault();
+            toggleSelect(id);
+            return;
+          }
+          var dx = e.clientX - startX;
+          var dy = Math.abs(e.clientY - startY);
+          if (!moved && Math.abs(dx) > 55 && dy < 35) {
+            var found = list.filter(function (m) { return m.id === id; })[0];
+            if (found) setReplyTarget(found);
+          }
+        });
+        el.addEventListener("pointercancel", function () {
+          clearTimeout(timer);
+        });
+      }
+
+      function setReplyTarget(m) {
+        if (!m) {
+          replyTarget = null;
+          replybar.hidden = true;
+          return;
+        }
+        var senderLabel = room === "story"
+          ? (m.side === "me" ? (session && session.user ? session.user : "Me") : (storyPartner || "Them"))
+          : (m.ai ? "Fluffy Pal 🐶" : (session && session.user ? session.user : "Me"));
+        replyTarget = { id: m.id, n: senderLabel, t: m.text };
+        $('rbn').textContent = "Replying to " + senderLabel;
+        $('rbt').textContent = m.text;
+        replybar.hidden = false;
+        inp.focus();
+      }
+
       function bubble(text, dir, name, time, id, msg) {
-        var b = document.createElement('div'); b.className = 'b ' + dir + (id && sel[id] ? ' sel' : '');
-        if (id) { b.dataset.id = id; b.tabIndex = 0; b.title = 'Press and hold to select'; bindSel(b, id) }
-        if (name) { var n = document.createElement('span'); n.className = 'nm'; n.textContent = name; b.appendChild(n) }
-        if (msg && msg.reply && msg.reply.t) { var q = document.createElement('div'); q.className = 'rq'; var qn = document.createElement('b'); qn.textContent = msg.reply.n || ''; var qt = document.createElement('span'); qt.textContent = msg.reply.t; q.appendChild(qn); q.appendChild(qt); b.appendChild(q) }
-        var t = document.createElement('span'); t.textContent = text; b.appendChild(t);
-        if (time) { var m = document.createElement('span'); m.className = 'meta'; m.textContent = time; b.appendChild(m) }
+        var b = document.createElement("div");
+        b.className = "b " + dir + (id && sel[id] ? " sel" : "");
+        if (id) {
+          b.dataset.id = id;
+          b.tabIndex = 0;
+          b.title = "Press and hold to select, or swipe to reply";
+          bindSel(b, id);
+        }
+        if (name) {
+          var n = document.createElement("span");
+          n.className = "nm";
+          n.textContent = name;
+          b.appendChild(n);
+        }
+        if (msg && msg.reply && msg.reply.t) {
+          var q = document.createElement("div");
+          q.className = "rq";
+          var qn = document.createElement("b");
+          qn.textContent = msg.reply.n || "";
+          var qt = document.createElement("span");
+          qt.textContent = msg.reply.t;
+          q.appendChild(qn);
+          q.appendChild(qt);
+          b.appendChild(q);
+        }
+        var t = document.createElement("span");
+        t.textContent = text;
+        b.appendChild(t);
+        if (time) {
+          var m = document.createElement("span");
+          m.className = "meta";
+          m.textContent = time;
+          b.appendChild(m);
+        }
         if (msg && msg.rx) {
-          var cnt = {}; Object.keys(msg.rx).forEach(function (k) { var e = msg.rx[k]; cnt[e] = (cnt[e] || 0) + 1 }); var ks = Object.keys(cnt);
-          if (ks.length) { var rx = document.createElement('div'); rx.className = 'rx'; rx.textContent = ks.map(function (e) { return e + (cnt[e] > 1 ? ' ' + cnt[e] : '') }).join('  '); b.appendChild(rx); b.classList.add('hasrx') }
+          var cnt = {};
+          Object.keys(msg.rx).forEach(function (k) {
+            var e = msg.rx[k];
+            cnt[e] = (cnt[e] || 0) + 1;
+          });
+          var ks = Object.keys(cnt);
+          if (ks.length) {
+            var rx = document.createElement("div");
+            rx.className = "rx";
+            rx.textContent = ks.map(function (e) {
+              return e + (cnt[e] > 1 ? " " + cnt[e] : "");
+            }).join("  ");
+            b.appendChild(rx);
+            b.classList.add("hasrx");
+          }
         }
         msgsEl.appendChild(b);
       }
-      function note(t) { var d = document.createElement('div'); d.className = 'note'; d.textContent = t; msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight }
+
       function render() {
-        msgsEl.innerHTML = '';
-        var r = ROOMS.filter(function (x) { return x[0] == room })[0];
-        var d = document.createElement('div'); d.className = 'day'; d.textContent = room == 'story' ? 'Today' : r[1] + ' ' + r[2]; msgsEl.appendChild(d);
-        if (!list.length && room != 'story') bubble('Hello, welcome to Fluffy, your all-time friend…', 'in', 'Fluffy Pal 🐶');
+        msgsEl.innerHTML = "";
+        var r = ROOMS.filter(function (x) { return x[0] === room; })[0] || ROOMS[0];
+        var d = document.createElement("div");
+        d.className = "day";
+        d.textContent = room === "story" ? "Today" : r[1] + " " + r[2];
+        msgsEl.appendChild(d);
+
+        if (!list.length && room !== "story") {
+          bubble("Hello, welcome to Fluffy, your all-time friend…", "in", "Fluffy Pal 🐶");
+        }
+
         list.forEach(function (m) {
-          var st = room == 'story', mine = st ? m.side == 'me' : (!m.ai && me && m.uid === me);
-          bubble(m.text, mine ? 'out' : 'in', (mine || st) ? '' : (m.ai ? 'Fluffy Pal 🐶' : (names[m.uid] || 'Someone')), hm(m.ts), m.id, m);
+          var st = room === "story";
+          var mine = st ? (m.side === "me") : (!m.ai);
+          var senderName = "";
+          if (st) {
+            senderName = m.side === "me" ? "" : (storyPartner || "Someone");
+          } else if (m.ai) {
+            senderName = "Fluffy Pal 🐶";
+          }
+          bubble(m.text, mine ? "out" : "in", senderName, hm(m.ts), m.id, m);
         });
-        var ok = {}; list.forEach(function (m) { if (m.id) ok[m.id] = 1 }); Object.keys(sel).forEach(function (k) { if (!ok[k]) delete sel[k] });
+
+        var ok = {};
+        list.forEach(function (m) { if (m.id) ok[m.id] = 1; });
+        Object.keys(sel).forEach(function (k) { if (!ok[k]) delete sel[k]; });
         updateBar();
         if (!selIds().length) msgsEl.scrollTop = msgsEl.scrollHeight;
       }
-      function resolveNames() {
-        var ids = [];
-        list.forEach(function (m) { if (m.uid && !m.ai && m.uid !== me && !(m.uid in names) && ids.indexOf(m.uid) < 0) ids.push(m.uid) });
-        if (!ids.length || !user) return;
-        ids.forEach(function (i) { names[i] = '' });
-        user.profiles(ids).then(function (p) { ids.forEach(function (i) { names[i] = (p[i] && p[i].name) || '' }); render() });
-      }
-      function open(r) {
-        sel = {}; room = r; if (unsub) { unsub(); unsub = null }
-        [].forEach.call(tabs.children, function (b) { b.setAttribute('aria-pressed', b.dataset.r == r) });
-        list = [];
-        if (db && r != 'story') {
-          unsub = db.collection('rooms/' + r + '/messages').orderBy('ts', 'desc').limit(100).onSnapshot(function (s) {
-            list = s.docs.map(function (d) { var x = d.data(); return { id: d.id, uid: String(x.uid || ''), text: String(x.text || ''), ts: +x.ts || 0, ai: !!x.ai, reply: x.reply || null, rx: x.rx || {} } }).reverse();
-            resolveNames(); render();
-          }, function () { setStatus('Chat is offline. Reload to reconnect.') });
-        } else { list = local[r] = local[r] || [] }
-        applyMode(); render();
-      }
-      function postTo(r, text, ai, off, rp) {
-        if (r == 'story') { addStory(text, 'me', off, rp); return }
-        var m = { uid: ai ? 'pal' : me, text: text, ts: Date.now() + (off || 0), ai: !!ai }; if (rp) m.reply = rp;
-        if (db) { db.collection('rooms/' + r + '/messages').add(m).catch(function () { note('Could not send. You need Contributor access to post.') }) }
-        else { m.id = 'l' + Date.now() + Math.random().toString(36).slice(2, 6); (local[r] = local[r] || []).push(m); if (r == room) { list = local[r]; render() } }
-      }
-      function post(text, ai, rp) { postTo(room, text, ai, 0, rp) }
-      var pending = null;
-      function ask(task, isReply) {
-        if (busy) { pending = [task, isReply]; return } setBusy(true);
-        getSample().then(function (s) {
-          if (!s) throw { code: 'nosample' };
-          var recent = list.slice(-10).map(function (m) { return (m.ai ? 'Pal: ' : 'Person: ') + m.text }).join('\n');
-          return s(isReply ? SYS + '\n\nRoom: ' + room + '.\nConversation so far:\n' + recent + '\n\nThe person just wrote: ' + task + '\n\nRespond directly to what they wrote. Answer questions correctly and completely. If they share a joke, fact, idea or advice, respond to it briefly. If it is a greeting or a statement, reply in one short line. Do not repeat earlier messages. If you are not sure of something, say so instead of guessing.' : SYS + '\n\nRoom: ' + room + '. Recent messages (do not repeat them):\n' + recent + '\n\nTask: ' + task, { cache: false });
-        }).then(function (r) { var x = (r && r.text || '').trim(); if (x) post(x, true) }).catch(function (e) {
-          var c = e && e.code;
-          note(c == 'nosample' ? 'Fluffy Pal needs an AI connection, which this installed version does not have yet.' : c == 'not_granted' ? 'Fluffy Pal needs your OK to answer. Reload and tap allow.' : c == 'rate_limited' ? 'Too many requests. Wait a moment.' : 'Fluffy Pal could not answer. Try again.');
-        }).then(function () { setBusy(false); if (pending) { var p = pending; pending = null; ask(p[0], p[1]) } });
-      }
-      function send() {
-        var v = inp.value.trim().slice(0, 500); if (!v) return;
-        inp.value = ''; var rp = replyTo; clearReply(); if (room == 'story') { postStory(v, rp); return } post(v, false, rp);
-        var q = /^@pal\b/i.test(v), isQ = /\?\s*$/.test(v) || /^(who|what|when|where|why|how|can|could|is|are|do|does|should|tell|give|explain)\b/i.test(v);
-        ask(v.replace(/^@pal\s*/i, ''), true);
-      }
-      var sel = {}, selMode = false;
-      function selIds() { return Object.keys(sel) }
-      function selMsgs() { return list.filter(function (m) { return m.id && sel[m.id] }) }
-      function mark() { [].forEach.call(msgsEl.querySelectorAll('.b[data-id]'), function (e) { e.classList.toggle('sel', !!sel[e.dataset.id]) }) }
-      function toggle(id) { if (sel[id]) delete sel[id]; else sel[id] = 1; mark(); updateBar() }
-      function updateBar() { var n = selIds().length; $('selbar').hidden = !(n || selMode); $('selcount').textContent = n + ' selected'; $('selmode').setAttribute('aria-pressed', selMode); $('selreply').hidden = $('selrx').hidden = n != 1 }
-      function clearSel() { sel = {}; selMode = false; mark(); updateBar() }
-      function bindSel(b, id) {
-        var t = null, x = 0, y = 0, dx = 0, sw = false;
-        b.addEventListener('pointerdown', function (e) { x = e.clientX; y = e.clientY; t = setTimeout(function () { t = null; b.dataset.lp = '1'; toggle(id) }, 450) });
-        b.addEventListener('pointermove', function (e) {
-          dx = e.clientX - x; var dy = e.clientY - y;
-          if (t && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { clearTimeout(t); t = null }
-          if (!selIds().length && !selMode && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) { sw = true; b.style.transition = 'none'; b.style.transform = 'translateX(' + Math.max(0, Math.min(dx, 80)) + 'px)' }
+
+      function openRoom(r) {
+        sel = {};
+        room = r;
+        setReplyTarget(null);
+        [].forEach.call(tabs.children, function (b) {
+          b.setAttribute("aria-pressed", b.dataset.room === r ? "true" : "false");
         });
-        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
-          b.addEventListener(ev, function () {
-            if (t) { clearTimeout(t); t = null }
-            if (sw) {
-              sw = false; b.style.transition = 'transform .15s'; b.style.transform = ''; b.dataset.lp = '1';
-              if (dx > 60) { var mm = list.filter(function (z) { return z.id === id })[0]; if (mm) setReply(mm) }
-            }
-          })
-        });
-        b.addEventListener('click', function () { if (b.dataset.lp) { delete b.dataset.lp; return } if (selIds().length || selMode) toggle(id) });
-        b.addEventListener('keydown', function (e) { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); toggle(id) } });
-        b.addEventListener('contextmenu', function (e) { e.preventDefault(); if (!b.dataset.lp && !sel[id]) { b.dataset.lp = '1'; toggle(id) } });
+
+        var isStory = (r === "story");
+        storybar.hidden = !isStory;
+        sendas.hidden = !isStory;
+        chips.hidden = isStory;
+
+        var roomObj = ROOMS.filter(function (x) { return x[0] === r; })[0];
+        $('ttl').textContent = isStory
+          ? ("Story with " + (storyPartner || "Friend") + " 🎭")
+          : ("Fluffy " + roomObj[2] + " " + roomObj[1]);
+
+        list = loadRoom(r);
+        render();
       }
-      function sheet(title, opts) {
-        var card = $('card'); card.innerHTML = '';
-        var h = document.createElement('div'); h.className = 'sh'; h.textContent = title; card.appendChild(h);
-        var row = document.createElement('div'); row.className = 'shrow'; card.appendChild(row);
-        opts.concat([['Cancel', function () { }]]).forEach(function (o) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = o[0]; b.onclick = function () { $('sheet').hidden = true; o[1]() }; row.appendChild(b) });
-        $('sheet').hidden = false;
+
+      function addMessage(text, opts) {
+        opts = opts || {};
+        var item = {
+          id: uid(),
+          text: text,
+          ts: Date.now(),
+          ai: !!opts.ai,
+          side: opts.side || "me",
+          reply: replyTarget ? { id: replyTarget.id, n: replyTarget.n, t: replyTarget.t } : null,
+          rx: {}
+        };
+        list.push(item);
+        saveRoom(room, list);
+        setReplyTarget(null);
+        render();
+        return item;
       }
-      $('sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true });
-      function copyText(t) {
-        function fb() { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy') } catch (e) { } a.remove(); return ok }
-        function done(ok) { note(ok ? 'Copied' : 'Could not copy. Select the text and copy it manually.'); if (ok) clearSel() }
-        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function () { done(true) }, function () { done(fb()) }) } else done(fb());
+
+      function triggerFluffyPal(promptText) {
+        if (busy || room === "story") return;
+        setBusy(true);
+        setTimeout(function () {
+          var replyText = localFluffyReply(promptText, room);
+          addMessage(replyText, { ai: true });
+          setBusy(false);
+        }, 350);
       }
-      var replyTo = null;
-      function nameOf(m) {
-        if (room == 'story') return m.side == 'me' ? 'You' : (storyName || 'Them');
-        return m.ai ? 'Fluffy Pal' : ((!m.ai && me && m.uid === me) ? 'You' : (names[m.uid] || 'Someone'));
-      }
-      function setReply(m) {
-        replyTo = { n: nameOf(m), t: String(m.text).slice(0, 100) };
-        $('rbn').textContent = replyTo.n; $('rbt').textContent = replyTo.t; $('replybar').hidden = false; inp.focus();
-      }
-      function clearReply() { replyTo = null; $('replybar').hidden = true }
-      $('rbx').onclick = clearReply;
-      function react(m, e) {
-        var key = me || 'me', rx = Object.assign({}, m.rx || {});
-        if (e === null || rx[key] === e) delete rx[key]; else rx[key] = e;
-        if (db && room != 'story') { db.doc('rooms/' + room + '/messages/' + m.id).update({ rx: rx }).catch(function () { note('Could not add reaction.') }) }
-        else { m.rx = rx; if (room == 'story') saveStory(); render() }
-      }
-      $('selreply').onclick = function () { var ms = selMsgs(); if (ms.length == 1) { var m = ms[0]; clearSel(); setReply(m) } };
-      $('selrx').onclick = function () {
-        var ms = selMsgs(); if (ms.length != 1) return; var m = ms[0];
-        sheet('React', ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '🎉'].map(function (e) { return [e, function () { react(m, e); clearSel() }] }).concat([['Remove mine', function () { react(m, null); clearSel() }]]));
-      };
-      $('selx').onclick = clearSel;
-      $('profbtn').onclick = function () {
-        var A = window.fluffyAuth; if (!A) return;
-        sheet('Signed in as ' + A.user, [['🚪 Log out', A.logout], ['🗑 Delete account', function () { sheet('Delete this account and its saved chats on this device?', [['🗑 Delete', A.remove]]) }]]);
-      };
-      $('selmode').onclick = function () { selMode = !selMode; if (!selMode) sel = {}; mark(); updateBar() };
-      $('selall').onclick = function () { list.forEach(function (m) { if (m.id) sel[m.id] = 1 }); mark(); updateBar() };
-      $('selcopy').onclick = function () { copyText(selMsgs().map(function (m) { return m.text }).join('\n')) };
-      $('selfwd').onclick = function () {
-        var ms = selMsgs(); if (!ms.length) return;
-        sheet('Forward to…', ROOMS.map(function (r) {
-          return [r[1] + ' ' + r[2], function () {
-            ms.forEach(function (m, i) { postTo(r[0], '↪ ' + m.text, false, i) }); clearSel(); note('Forwarded to ' + r[2]);
-          }]
-        }));
-      };
-      $('seldel').onclick = function () {
-        var ms = selMsgs(), ok = ms.filter(function (m) { return room == 'story' || m.ai || m.uid === me });
-        if (!ok.length) { note('You can only delete your own messages and Pal’s.'); return }
-        sheet('Delete ' + ok.length + ' message' + (ok.length > 1 ? 's' : '') + (ok.length < ms.length ? ' (only yours and Pal’s)' : '') + '?', [['🗑 Delete', function () {
-          ok.forEach(function (m) {
-            if (db && room != 'story') { db.doc('rooms/' + room + '/messages/' + m.id).delete().catch(function () { note('Could not delete a message.') }) }
-            else { local[room] = (local[room] || []).filter(function (x) { return x.id !== m.id }); list = local[room] }
-          });
-          sel = {}; selMode = false; if (!db || room == 'story') { if (room == 'story') saveStory(); render() } else updateBar();
-        }]]);
-      };
-      var SK = 'fluffy-story-' + (function () { try { return localStorage.getItem('fluffy-session') || '' } catch (e) { return '' } })();
-      var storyName = '', who = 'me', flip = false, storyLive = false, avHTML = $('av').innerHTML;
-      try { var sd = JSON.parse(localStorage.getItem(SK) || 'null'); if (sd) { storyName = String(sd.name || ''); local.story = Array.isArray(sd.msgs) ? sd.msgs : [] } } catch (e) { }
-      function saveStory() { try { localStorage.setItem(SK, JSON.stringify({ name: storyName, msgs: local.story || [] })) } catch (e) { } }
-      function addStory(text, side, off, rp) {
-        var m = { id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), uid: '', text: text, ts: Date.now() + (off || 0), ai: false, side: side }; if (rp) m.reply = rp;
-        (local.story = local.story || []).push(m); saveStory();
-        if (room == 'story') { list = local.story; render() }
-      }
-      function postStory(v, rp) { addStory(v, who, 0, rp); if (flip) { who = who == 'me' ? 'them' : 'me'; updateWho() } }
-      function updateWho() {
-        $('asme').setAttribute('aria-pressed', who == 'me'); $('asthem').setAttribute('aria-pressed', who == 'them');
-        $('aflip').setAttribute('aria-pressed', flip);
-        $('asthem').textContent = '💬 ' + (storyName || 'Them');
-        if (room == 'story') inp.placeholder = 'Type as ' + (who == 'me' ? 'yourself' : (storyName || 'them'));
-      }
-      function applyMode() {
-        var st = room == 'story';
-        if (!st) storyLive = false; var live = st && storyLive;
-        $('storybar').hidden = !st || live; chips.hidden = st; $('sendas').hidden = !st || live; tabs.hidden = live;
-        $('ttl').textContent = st ? (storyName || 'Chat partner') : 'Fluffy Hangout 🧸';
-        stt.textContent = st ? 'online' : base;
-        var av = $('av');
-        if (st) { av.textContent = (storyName || '?').trim().charAt(0).toUpperCase() || '?'; av.style.fontSize = '24px'; av.style.fontWeight = '700'; av.style.color = '#fff' }
-        else { av.innerHTML = avHTML; av.style.fontSize = '' }
-        if (!st) inp.placeholder = 'Type a message';
-        if ($('sname').value !== storyName) $('sname').value = storyName; updateWho();
-      }
-      $('sname').addEventListener('input', function () { storyName = this.value.slice(0, 30); saveStory(); applyMode(); this.focus() });
-      ['Mum', 'Dad', 'Bestie', 'Crush', 'Boss', 'Ex 🧸'].forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = n; b.onclick = function () { storyName = n; saveStory(); applyMode() }; $('names').appendChild(b) });
-      function goLive() {
-        if (!storyName.trim()) { note('Choose a name first.'); return }
-        storyLive = true; try { location.hash = 'chatting' } catch (e) { }
-        applyMode();
-      }
-      function endLive() {
-        if (!storyLive) return;
-        storyLive = false;
-        try { if (location.hash) history.replaceState(null, '', location.pathname + location.search) } catch (e) { }
-        applyMode();
-      }
-      function backCheck() { if (storyLive && location.hash !== '#chatting') { storyLive = false; applyMode() } }
-      window.addEventListener('hashchange', backCheck); window.addEventListener('popstate', backCheck);
-      document.querySelector('.who').addEventListener('click', endLive);
-      $('asme').onclick = function () { who = 'me'; updateWho(); goLive() };
-      $('asthem').onclick = function () { who = 'them'; updateWho(); goLive() };
-      $('aflip').onclick = function () { flip = !flip; updateWho(); if (flip) goLive() };
-      $('aclr').onclick = function () { sheet('Clear this story chat?', [['🧹 Clear', function () { local.story = []; saveStory(); sel = {}; list = local.story; render() }]]) };
-      var appEl = document.querySelector('.app');
-      function fit() { if (!selIds().length) msgsEl.scrollTop = msgsEl.scrollHeight }
-      inp.addEventListener('pointerdown', function () { appEl.classList.add('kbopen') });
-      inp.addEventListener('focus', function () { appEl.classList.add('kbopen');[0, 120, 300, 600, 1000].forEach(function (t) { setTimeout(function () { try { inp.scrollIntoView({ block: 'nearest' }) } catch (e) { } fit() }, t) }) });
-      inp.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== inp) { appEl.classList.remove('kbopen'); fit() } }, 200) });
-      $('send').addEventListener('mousedown', function (e) { e.preventDefault() });
-      if (window.visualViewport) visualViewport.addEventListener('resize', fit);
-      window.addEventListener('resize', fit);
-      fit();
-      $('form').addEventListener('submit', send);
-      ROOMS.forEach(function (r) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.dataset.r = r[0]; b.textContent = r[1] + ' ' + r[2]; b.onclick = function () { open(r[0]) }; tabs.appendChild(b) });
-      KIND.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = k[0]; b.title = 'Ask Fluffy Pal to post one'; b.onclick = function () { ask(k[1]) }; chips.appendChild(b) });
-      $('emoBtn').onclick = function () { emo.classList.toggle('on') };
-      ['😊', '😂', '🥰', '😭', '🐾', '🎃', '👻', '🦇', '🌙', '⭐', '💖', '🧸'].forEach(function (e) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.onclick = function () { ins(e) }; emo.appendChild(b);
-      });
-      function ins(s) { var a = inp.selectionStart, b = inp.selectionEnd; if (a == null) { inp.value += s; return } inp.value = inp.value.slice(0, a) + s + inp.value.slice(b); inp.selectionStart = inp.selectionEnd = a + s.length; inp.focus() }
-      function del() { var a = inp.selectionStart, b = inp.selectionEnd; if (a == null) { inp.value = inp.value.slice(0, -1); return } if (a != b) { inp.value = inp.value.slice(0, a) + inp.value.slice(b); inp.selectionStart = inp.selectionEnd = a } else if (a > 0) { inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); inp.selectionStart = inp.selectionEnd = a - 1 } inp.focus() }
-      function key(label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = 'k ' + (cls || ''); b.textContent = label; b.onmousedown = function (e) { e.preventDefault() }; b.onclick = fn; return b }
-      function buildKb() {
-        kb.innerHTML = '';
-        var tl = document.createElement('div'); tl.className = 'tools';
-        [['⊞', 'Hide keyboard', function () { kb.classList.add('off'); inp.removeAttribute('inputmode'); inp.blur() }], ['☺'], ['GIF'], ['📋'], ['⚙'], ['⋮⋮'], ['🎤']].forEach(function (a) {
-          var b = document.createElement('button'); b.type = 'button'; b.className = 't'; b.textContent = a[0]; if (a[1]) b.title = a[1]; if (a[2]) b.onclick = a[2]; tl.appendChild(b)
-        });
-        kb.appendChild(tl);
-        ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach(function (r, i) {
-          var d = document.createElement('div'); d.className = 'row';
-          if (i == 3) d.appendChild(key('⇧', function () { shift = !shift; buildKb() }, 'wide'));
-          r.split('').forEach(function (c) {
-            var ch = shift && i > 0 ? c.toUpperCase() : c;
-            var cls = '90wo'.indexOf(c) > -1 ? 'pink' : ('ruhlcvx'.indexOf(c) > -1 ? 'cream' : '');
-            var k = key(cls == 'pink' ? '🐾' : ch, function () { ins(ch); if (shift) { shift = false; buildKb() } }, cls); k.setAttribute('aria-label', ch); d.appendChild(k)
-          });
-          if (i == 3) d.appendChild(key('⌫', del, 'wide'));
-          kb.appendChild(d);
-        });
-        var l = document.createElement('div'); l.className = 'row';
-        l.appendChild(key(',', function () { ins(',') }));
-        l.appendChild(key('space', function () { ins(' ') }, 'space'));
-        l.appendChild(key('.', function () { ins('.') }));
-        l.appendChild(key('↵', send, 'wide pink'));
-        kb.appendChild(l);
-      }
-      $('kbBtn').onclick = function () {
-        if (kb.classList.contains('off')) { kb.classList.remove('off'); buildKb(); inp.setAttribute('inputmode', 'none') }
-        else { kb.classList.add('off'); inp.removeAttribute('inputmode') }
-        inp.blur(); inp.focus();
-      };
-      buildKb(); open('chat');
-      Promise.all([use('db'), use('user')]).then(function (a) {
-        db = a[0]; user = a[1];
-        return user && user.id ? user.id() : null;
-      }).then(function (id) {
-        me = id || '';
-        setStatus(db ? 'Live with everyone here' : 'Offline mode: chats stay on this device');
-        open(room);
-      });
-    })();
-  </script>
-  <script>
-    (function () {
-      function get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
-      function put(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
-      var accts = {}; try { accts = JSON.parse(get('fluffy-accts') || '{}') || {} } catch (e) { accts = {} }
-      var user = get('fluffy-session');
-      function logout() { try { localStorage.removeItem('fluffy-session') } catch (e) { } location.reload() }
-      function remove() { delete accts[user]; put('fluffy-accts', JSON.stringify(accts)); try { localStorage.removeItem('fluffy-story-' + user); localStorage.removeItem('fluffy-session') } catch (e) { } location.reload() }
-      if (user && accts[user]) { window.fluffyAuth = { user: user, logout: logout, remove: remove }; return }
-      var $ = function (i) { return document.getElementById(i) }, mode = 'create';
-      $('auth').hidden = false;
-      function setMode(m) { mode = m; $('amc').setAttribute('aria-pressed', m == 'create'); $('aml').setAttribute('aria-pressed', m == 'login'); $('ago').textContent = m == 'create' ? 'Create account' : 'Log in'; $('ap').autocomplete = m == 'create' ? 'new-password' : 'current-password'; $('aerr').textContent = '' }
-      $('amc').onclick = function () { setMode('create') }; $('aml').onclick = function () { setMode('login') };
-      function hash(pw, salt) {
-        if (window.crypto && crypto.subtle && window.TextEncoder) {
-          var enc = new TextEncoder();
-          return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
-            return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, k, 256)
-          }).then(function (b) {
-            return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2) }).join('')
-          });
+
+      function handleSend() {
+        var text = inp.value.trim();
+        if (!text) {
+          inp.focus();
+          return;
         }
-        var h = 5381; (salt + pw).split('').forEach(function (c) { h = ((h << 5) + h + c.charCodeAt(0)) >>> 0 }); return Promise.resolve('x' + h);
+        inp.value = "";
+
+        if (room === "story") {
+          var activeSide = storyMode;
+          if (storyMode === "flip") {
+            var last = list.length ? list[list.length - 1].side : "them";
+            activeSide = last === "me" ? "them" : "me";
+          }
+          addMessage(text, { side: activeSide });
+          return;
+        }
+
+        addMessage(text, { ai: false });
+        triggerFluffyPal(text);
       }
-      function err(t) { $('aerr').textContent = t }
-      function done(u) { put('fluffy-session', u); location.reload() }
-      $('aform').addEventListener('submit', function () {
-        var u = $('au').value.trim().toLowerCase(), pw = $('ap').value;
-        if (!/^[a-z0-9_.-]{3,20}$/.test(u)) { err('Username: 3 to 20 letters, numbers, dot, dash or underscore.'); return }
-        if (pw.length < 6) { err('Password must be at least 6 characters.'); return }
-        if (mode == 'create') {
-          if (accts[u]) { err('That username is already taken on this device.'); return }
-          var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
-          hash(pw, salt).then(function (h) { accts[u] = { salt: salt, hash: h }; put('fluffy-accts', JSON.stringify(accts)); done(u) });
+
+      function buildTabs() {
+        tabs.innerHTML = "";
+        ROOMS.forEach(function (r) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab";
+          b.dataset.room = r[0];
+          b.textContent = r[1] + " " + r[2];
+          b.setAttribute("aria-pressed", r[0] === room ? "true" : "false");
+          b.onclick = function () { openRoom(r[0]); };
+          tabs.appendChild(b);
+        });
+
+        chips.innerHTML = "";
+        KIND.forEach(function (k) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab";
+          b.textContent = k[0];
+          b.onclick = function () {
+            addMessage(k[1], { ai: false });
+            triggerFluffyPal(k[1]);
+          };
+          chips.appendChild(b);
+        });
+
+        var sug = ["Alex", "Maya", "Leo", "Zuri", "Sam"];
+        namesBar.innerHTML = "";
+        sug.forEach(function (nm) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab";
+          b.textContent = nm;
+          b.onclick = function () {
+            storyPartner = nm;
+            sname.value = nm;
+            $('ttl').textContent = "Story with " + storyPartner + " 🎭";
+            render();
+          };
+          namesBar.appendChild(b);
+        });
+      }
+
+      function buildEmojis() {
+        var listEmo = ["🐾", "🐶", "🧸", "😂", "🧠", "💡", "🫶", "✨", "🌙", "🎃", "❤️", "👍"];
+        emo.innerHTML = "";
+        listEmo.forEach(function (em) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = em;
+          b.onclick = function () {
+            inp.value += em;
+            inp.focus();
+          };
+          emo.appendChild(b);
+        });
+      }
+
+      function buildKeyboard() {
+        var rowsAlpha = [
+          ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+          ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+          ["⇧", "z", "x", "c", "v", "b", "n", "m", "⌫"]
+        ];
+        var rowsSym = [
+          ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+          ["@", "#", "$", "%", "&", "*", "-", "+", "/", "="],
+          ["!?", "?", "!", ",", ".", ":", ";", "(", ")", "⌫"]
+        ];
+
+        kb.innerHTML = "";
+        var tools = document.createElement("div");
+        tools.className = "tools";
+        var modeBtn = document.createElement("button");
+        modeBtn.type = "button";
+        modeBtn.className = "t";
+        modeBtn.textContent = kbSym ? "ABC" : "?12";
+        modeBtn.onclick = function () {
+          kbSym = !kbSym;
+          buildKeyboard();
+        };
+        var hideBtn = document.createElement("button");
+        hideBtn.type = "button";
+        hideBtn.className = "t";
+        hideBtn.textContent = "⌄";
+        hideBtn.onclick = function () {
+          kb.classList.add("off");
+          appEl.classList.remove("kbopen");
+        };
+        tools.appendChild(modeBtn);
+        tools.appendChild(hideBtn);
+        kb.appendChild(tools);
+
+        var activeRows = kbSym ? rowsSym : rowsAlpha;
+        activeRows.forEach(function (r) {
+          var rowEl = document.createElement("div");
+          rowEl.className = "row";
+          r.forEach(function (ch) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "k";
+            if (ch === "⌫" || ch === "⇧" || ch === "!?") btn.classList.add("cream");
+            var label = (!kbSym && shift && /^[a-z]$/.test(ch)) ? ch.toUpperCase() : ch;
+            btn.textContent = label;
+            btn.onclick = function () {
+              if (ch === "⌫") {
+                inp.value = inp.value.slice(0, -1);
+              } else if (ch === "⇧") {
+                shift = !shift;
+                buildKeyboard();
+              } else if (ch === "!?") {
+                kbSym = false;
+                buildKeyboard();
+              } else {
+                inp.value += label;
+                if (shift) {
+                  shift = false;
+                  buildKeyboard();
+                }
+              }
+              inp.focus();
+            };
+            rowEl.appendChild(btn);
+          });
+          kb.appendChild(rowEl);
+        });
+
+        var bot = document.createElement("div");
+        bot.className = "row";
+        var sp = document.createElement("button");
+        sp.type = "button";
+        sp.className = "k space";
+        sp.textContent = "space";
+        sp.onclick = function () { inp.value += " "; inp.focus(); };
+        var go = document.createElement("button");
+        go.type = "button";
+        go.className = "k pink wide";
+        go.textContent = "Send";
+        go.onclick = handleSend;
+        bot.appendChild(sp);
+        bot.appendChild(go);
+        kb.appendChild(bot);
+      }
+
+      /* Auth & Profile Sheet */
+      var authMode = "create";
+      function showAuth(open) {
+        authEl.hidden = !open;
+        $('aerr').textContent = "";
+      }
+
+      function syncAuthMode(mode) {
+        authMode = mode;
+        var isCreate = (mode === "create");
+        $('amc').setAttribute("aria-pressed", isCreate ? "true" : "false");
+        $('aml').setAttribute("aria-pressed", !isCreate ? "true" : "false");
+        $('atitle').textContent = isCreate ? "Welcome to Fluffy" : "Welcome back";
+        $('ago').textContent = isCreate ? "Create account" : "Log in";
+      }
+
+      $('amc').onclick = function () { syncAuthMode("create"); };
+      $('aml').onclick = function () { syncAuthMode("login"); };
+
+      $('aform').onsubmit = function () {
+        var u = $('au').value.trim();
+        var p = $('ap').value;
+        var users = loadUsers();
+        if (!u) { $('aerr').textContent = "Enter a username."; return; }
+        if (p.length < 6) { $('aerr').textContent = "Password must be at least 6 characters."; return; }
+
+        if (authMode === "create") {
+          if (users[u]) { $('aerr').textContent = "Username already exists on this device."; return; }
+          users[u] = { pass: p, created: Date.now() };
+          saveUsers(users);
+          setSession({ user: u });
+          showAuth(false);
+          openRoom(room);
         } else {
-          var a = accts[u]; if (!a) { err('Wrong username or password.'); return }
-          hash(pw, a.salt).then(function (h) { if (h === a.hash) done(u); else err('Wrong username or password.') });
+          if (!users[u] || users[u].pass !== p) { $('aerr').textContent = "Invalid username or password."; return; }
+          setSession({ user: u });
+          showAuth(false);
+          openRoom(room);
+        }
+      };
+
+      $('profbtn').onclick = function () {
+        var who = session && session.user ? session.user : "Guest";
+        card.innerHTML =
+          '<div class="sh">Account: ' + who + '</div>' +
+          '<div class="shrow">' +
+            '<button type="button" class="tab" id="shSwitch">Switch / Log in</button>' +
+            '<button type="button" class="tab" id="shLogout">Log out</button>' +
+            '<button type="button" class="tab" id="shClose">Close</button>' +
+          '</div>';
+        sheet.hidden = false;
+        $('shSwitch').onclick = function () { sheet.hidden = true; showAuth(true); };
+        $('shLogout').onclick = function () { setSession(null); sheet.hidden = true; openRoom(room); };
+        $('shClose').onclick = function () { sheet.hidden = true; };
+      };
+
+      sheet.onclick = function (e) {
+        if (e.target === sheet) sheet.hidden = true;
+      };
+
+      /* Selection Actions */
+      $('selmode').onclick = function () {
+        if (selIds().length) {
+          sel = {};
+          updateBar();
+          render();
+        } else if (list.length) {
+          sel[list[list.length - 1].id] = true;
+          updateBar();
+          render();
+        }
+      };
+
+      $('selx').onclick = function () {
+        sel = {};
+        updateBar();
+        render();
+      };
+
+      $('selall').onclick = function () {
+        list.forEach(function (m) { if (m.id) sel[m.id] = true; });
+        updateBar();
+        render();
+      };
+
+      $('selreply').onclick = function () {
+        var ids = selIds();
+        if (ids.length !== 1) return;
+        var found = list.filter(function (m) { return m.id === ids[0]; })[0];
+        sel = {};
+        if (found) setReplyTarget(found);
+        render();
+      };
+
+      $('selrx').onclick = function () {
+        var ids = selIds();
+        if (ids.length !== 1) return;
+        var targetId = ids[0];
+        var emojis = ["❤️", "😂", "👍", "🔥", "🐾"];
+        card.innerHTML = '<div class="sh">React to message</div><div class="shrow" id="rxchoices"></div>';
+        sheet.hidden = false;
+        emojis.forEach(function (em) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab";
+          b.textContent = em;
+          b.onclick = function () {
+            list = list.map(function (m) {
+              if (m.id !== targetId) return m;
+              m.rx = m.rx || {};
+              m.rx.me = (m.rx.me === em) ? "" : em;
+              return m;
+            });
+            saveRoom(room, list);
+            sel = {};
+            sheet.hidden = true;
+            render();
+          };
+          $('rxchoices').appendChild(b);
+        });
+      };
+
+      $('selcopy').onclick = function () {
+        var ids = selIds();
+        var text = list.filter(function (m) { return ids.indexOf(m.id) > -1; })
+          .map(function (m) { return m.text; }).join("\n");
+        if (navigator.clipboard && text) {
+          navigator.clipboard.writeText(text).catch(function () { });
+        }
+        sel = {};
+        updateBar();
+        render();
+      };
+
+      $('selfwd').onclick = function () {
+        var ids = selIds();
+        var chosen = list.filter(function (m) { return ids.indexOf(m.id) > -1; });
+        card.innerHTML = '<div class="sh">Forward to room</div><div class="shrow" id="fwdrooms"></div>';
+        sheet.hidden = false;
+        ROOMS.forEach(function (r) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab";
+          b.textContent = r[1] + " " + r[2];
+          b.onclick = function () {
+            var dest = loadRoom(r[0]);
+            chosen.forEach(function (m) {
+              dest.push({ id: uid(), text: m.text, ts: Date.now(), ai: false, side: "me", rx: {} });
+            });
+            saveRoom(r[0], dest);
+            sel = {};
+            sheet.hidden = true;
+            openRoom(r[0]);
+          };
+          $('fwdrooms').appendChild(b);
+        });
+      };
+
+      $('seldel').onclick = function () {
+        var ids = selIds();
+        list = list.filter(function (m) { return ids.indexOf(m.id) === -1; });
+        saveRoom(room, list);
+        sel = {};
+        updateBar();
+        render();
+      };
+
+      /* Story Controls & Input Bar */
+      sname.oninput = function () {
+        storyPartner = sname.value.trim() || "Friend";
+        $('ttl').textContent = "Story with " + storyPartner + " 🎭";
+        render();
+      };
+
+      function syncStoryMode(m) {
+        storyMode = m;
+        $('asme').setAttribute("aria-pressed", m === "me" ? "true" : "false");
+        $('asthem').setAttribute("aria-pressed", m === "them" ? "true" : "false");
+        $('aflip').setAttribute("aria-pressed", m === "flip" ? "true" : "false");
+      }
+
+      $('asme').onclick = function () { syncStoryMode("me"); };
+      $('asthem').onclick = function () { syncStoryMode("them"); };
+      $('aflip').onclick = function () { syncStoryMode("flip"); };
+      $('aclr').onclick = function () {
+        list = [];
+        saveRoom("story", list);
+        render();
+      };
+
+      $('rbx').onclick = function () { setReplyTarget(null); };
+      $('emoBtn').onclick = function () { emo.classList.toggle("on"); };
+      $('kbBtn').onclick = function () {
+        kb.classList.toggle("off");
+        appEl.classList.toggle("kbopen", !kb.classList.contains("off"));
+      };
+      $('form').onsubmit = handleSend;
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSend();
         }
       });
+
+      /* Startup */
+      try {
+        var sRaw = localStorage.getItem(SESSION_KEY);
+        if (sRaw) session = JSON.parse(sRaw);
+      } catch (e) { }
+
+      buildTabs();
+      buildEmojis();
+      buildKeyboard();
+      openRoom("chat");
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () { });
+        });
+      }
     })();
   </script>
-  <script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () { }) }) }</script>
 </body>
 
 </html>
