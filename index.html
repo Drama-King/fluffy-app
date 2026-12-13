@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Fluffy Chat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#7a5cff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --fur: #5f86e6;
+      --fur2: #3f63c9;
+      --in: #e6efff;
+      --edge: #a9c4f7;
+      --out: #ffbcd8;
+      --out-edge: #f592bd;
+      --ink: #1d2f6b;
+      --key: #c9dcff;
+      --cream: #f6f1e7;
+      --stitch: rgba(255, 255, 255, .8);
+      --n: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .28' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.8 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --fur: #3a56a8;
+        --fur2: #2a4087;
+        --in: #cbdaf7;
+        --edge: #7f9fdf;
+        --out: #eea7c8;
+        --out-edge: #d46f9f;
+        --key: #b4c8f0;
+        --cream: #e2dccf
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --fur: #3a56a8;
+      --fur2: #2a4087;
+      --in: #cbdaf7;
+      --edge: #7f9fdf;
+      --out: #eea7c8;
+      --out-edge: #d46f9f;
+      --key: #b4c8f0;
+      --cream: #e2dccf
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0
+    }
+
+    body {
+      background: var(--fur2);
+      font-family: "Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+      color: var(--ink)
+    }
+
+    .app {
+      position: relative;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--n), radial-gradient(circle at 50% 30%, var(--fur), var(--fur2));
+      background-blend-mode: soft-light, normal
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--n);
+      opacity: .35;
+      mix-blend-mode: overlay
+    }
+
+    header,
+    .msgs,
+    .bar,
+    .kb,
+    .emo {
+      position: relative;
+      z-index: 2
+    }
+
+    .deco,
+    svg.dog {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1
+    }
+
+    .deco {
+      font-size: 28px
+    }
+
+    svg.dog {
+      width: 120px;
+      height: 120px;
+      filter: drop-shadow(0 4px 4px rgba(20, 35, 90, .4))
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 10px 6px
+    }
+
+    .puff {
+      border: 2px dashed var(--stitch);
+      background: var(--n), radial-gradient(circle at 35% 30%, #dfeaff, #8cadf0);
+      background-blend-mode: soft-light, normal;
+      box-shadow: 0 0 0 4px rgba(190, 215, 255, .5), 0 3px 6px rgba(20, 35, 90, .35);
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      color: #fff;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+      flex: none
+    }
+
+    .puff:active {
+      transform: scale(.94)
+    }
+
+    .puff:focus-visible,
+    .k:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 2px
+    }
+
+    .who {
+      flex: 1;
+      line-height: 1;
+      min-width: 0
+    }
+
+    .who b {
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(20, 35, 90, .4)
+    }
+
+    .who small {
+      display: block;
+      color: #e3ecff;
+      font-size: 14px;
+      margin-top: 2px
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #58e07a;
+      margin-right: 5px
+    }
+
+    .msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: none
+    }
+
+    .day {
+      align-self: center;
+      background: var(--in);
+      border: 2px dashed var(--stitch);
+      padding: 0 24px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 20px;
+      box-shadow: 0 0 0 5px rgba(190, 215, 255, .5)
+    }
+
+    .b {
+      max-width: 82%;
+      padding: 8px 14px 6px 12px;
+      border-radius: 30px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+      border: 2px dashed var(--stitch);
+      position: relative;
+      word-wrap: break-word;
+      animation: pop .22s ease-out;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-wrap: wrap
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(.85);
+        opacity: 0
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .b {
+        animation: none
+      }
+    }
+
+    .b.in {
+      align-self: flex-start;
+      background: var(--n), radial-gradient(ellipse at 30% 20%, #fff, var(--in));
+      background-blend-mode: soft-light, normal;
+      box-shadow: 0 0 0 5px var(--edge), 0 5px 8px rgba(20, 35, 90, .35);
+      margin-left: 6px
+    }
+
+    .b.out {
+      align-self: flex-end;
+      background: var(--n), radial-gradient(ellipse at 30% 20%, #ffe3ef, var(--out));
+      background-blend-mode: soft-light, normal;
+      box-shadow: 0 0 0 5px var(--out-edge), 0 5px 8px rgba(20, 35, 90, .35);
+      margin-right: 6px
+    }
+
+    .paw {
+      font-size: 17px
+    }
+
+    .in .paw {
+      filter: hue-rotate(190deg) saturate(1.6)
+    }
+
+    .meta {
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: .75;
+      white-space: nowrap;
+      align-self: flex-end
+    }
+
+    .out .meta::after {
+      content: " ✓✓";
+      color: #d1357c
+    }
+
+    .typing span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin: 4px 2px;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: .5;
+      animation: bn 1s infinite
+    }
+
+    .typing span:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    .typing span:nth-child(3) {
+      animation-delay: .3s
+    }
+
+    @keyframes bn {
+      50% {
+        transform: translateY(-6px);
+        opacity: 1
+      }
+    }
+
+    .bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 4px 10px 10px
+    }
+
+    .field {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      border-radius: 32px;
+      padding: 2px 8px;
+      background: var(--n), linear-gradient(#a6c0f4, #82a5ec);
+      background-blend-mode: soft-light, normal;
+      border: 2px dashed var(--stitch);
+      box-shadow: 0 0 0 5px rgba(180, 205, 255, .55), inset 0 3px 8px rgba(20, 35, 90, .3)
+    }
+
+    .field input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 10px 8px;
+      outline: 0
+    }
+
+    .field input::placeholder {
+      color: #3a5598
+    }
+
+    .field .puff {
+      width: 38px;
+      height: 38px;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      font-size: 22px;
+      color: var(--ink)
+    }
+
+    .emo {
+      display: none;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 0 12px 6px
+    }
+
+    .emo.on {
+      display: flex
+    }
+
+    .emo button {
+      font-size: 24px;
+      background: var(--in);
+      border: 2px dashed var(--stitch);
+      border-radius: 14px;
+      padding: 2px 8px;
+      cursor: pointer
+    }
+
+    .kb {
+      padding: 6px 5px 10px;
+      background: linear-gradient(rgba(30, 50, 120, .1), rgba(30, 50, 120, .35))
+    }
+
+    .kb.off {
+      display: none
+    }
+
+    .tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 4px
+    }
+
+    .tools .t {
+      width: 40px;
+      height: 34px;
+      border-radius: 14px;
+      border: 2px dashed var(--stitch);
+      background: var(--n), #9ab7f0;
+      background-blend-mode: soft-light, normal;
+      color: var(--ink);
+      font: 700 14px inherit;
+      font-family: inherit;
+      box-shadow: 0 0 0 3px rgba(190, 215, 255, .5);
+      padding: 0;
+      cursor: pointer
+    }
+
+    .row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 8px
+    }
+
+    .k {
+      flex: 1;
+      max-width: 44px;
+      height: 42px;
+      border-radius: 15px;
+      border: 2px dashed var(--stitch);
+      background: var(--n), radial-gradient(circle at 40% 30%, #f4f8ff, var(--key));
+      background-blend-mode: soft-light, normal;
+      font: 700 20px inherit;
+      font-family: inherit;
+      color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(190, 215, 255, .55), 0 3px 4px rgba(20, 35, 90, .4);
+      cursor: pointer;
+      padding: 0
+    }
+
+    .k:active {
+      transform: translateY(2px)
+    }
+
+    .k.cream {
+      background: var(--n), radial-gradient(circle at 40% 30%, #fff, var(--cream));
+      background-blend-mode: soft-light, normal
+    }
+
+    .k.pink {
+      background: var(--n), radial-gradient(circle at 40% 30%, #ffe3ef, #f27fb0);
+      background-blend-mode: soft-light, normal;
+      font-size: 18px
+    }
+
+    .k.wide {
+      max-width: none;
+      flex: 1.6
+    }
+
+    .k.space {
+      max-width: none;
+      flex: 6
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 2px 12px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      position: relative;
+      z-index: 2
+    }
+
+    .tab {
+      flex: none;
+      border: 2px dashed var(--stitch);
+      border-radius: 20px;
+      padding: 3px 13px;
+      font: 700 15px inherit;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--n), #bcd1fa;
+      background-blend-mode: soft-light, normal;
+      box-shadow: 0 0 0 3px rgba(190, 215, 255, .45);
+      cursor: pointer
+    }
+
+    .tab[aria-pressed="true"] {
+      background: var(--n), #ffbcd8;
+      box-shadow: 0 0 0 3px #f592bd
+    }
+
+    .tab:disabled {
+      opacity: .5;
+      cursor: default
+    }
+
+    .tab:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 2px
+    }
+
+    .nm {
+      flex-basis: 100%;
+      font-size: 13px;
+      opacity: .8
+    }
+
+    .note {
+      align-self: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 1px 0 rgba(20, 35, 90, .5)
+    }
+
+    :root {
+      --c1: #ff6fbf;
+      --c2: #7a5cff;
+      --c3: #22d3ee;
+      --c4: #ffd25e;
+      --c5: #5be08f
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --c1: #c23f8d;
+        --c2: #4b34b8;
+        --c3: #1496b3;
+        --c4: #c99a2e;
+        --c5: #2f9d60
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --c1: #c23f8d;
+      --c2: #4b34b8;
+      --c3: #1496b3;
+      --c4: #c99a2e;
+      --c5: #2f9d60
+    }
+
+    body {
+      background: var(--c2)
+    }
+
+    .app {
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      background: var(--n), radial-gradient(circle at 10% 6%, var(--c1), transparent 46%), radial-gradient(circle at 92% 20%, var(--c4), transparent 40%), radial-gradient(circle at 12% 62%, var(--c3), transparent 50%), radial-gradient(circle at 90% 90%, var(--c1), transparent 46%), radial-gradient(circle at 50% 48%, var(--c5), transparent 38%), linear-gradient(160deg, var(--c2), #4a7bff);
+      background-blend-mode: soft-light, normal
+    }
+
+    .tab:nth-child(5n+1) {
+      background: var(--n), #ffc9e4;
+      background-blend-mode: soft-light, normal
+    }
+
+    .tab:nth-child(5n+2) {
+      background: var(--n), #c9f4ff;
+      background-blend-mode: soft-light, normal
+    }
+
+    .tab:nth-child(5n+3) {
+      background: var(--n), #fff0b8;
+      background-blend-mode: soft-light, normal
+    }
+
+    .tab:nth-child(5n+4) {
+      background: var(--n), #c8f7d8;
+      background-blend-mode: soft-light, normal
+    }
+
+    .tab:nth-child(5n) {
+      background: var(--n), #dccfff;
+      background-blend-mode: soft-light, normal
+    }
+
+    .tab[aria-pressed="true"] {
+      background: var(--n), #ff8cc6;
+      background-blend-mode: soft-light, normal;
+      box-shadow: 0 0 0 3px #fff
+    }
+
+    @media (min-width:700px) {
+      .b {
+        max-width: 60%
+      }
+
+      .k {
+        max-width: 64px
+      }
+    }
+
+    .selbar {
+      position: absolute;
+      z-index: 6;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      padding-top: calc(10px + env(safe-area-inset-top, 0px));
+      background: var(--n), linear-gradient(#ff8cc6, #b36cff);
+      background-blend-mode: soft-light, normal;
+      box-shadow: 0 4px 10px rgba(20, 35, 90, .4)
+    }
+
+    .selbar[hidden],
+    .sheet[hidden] {
+      display: none
+    }
+
+    .selbar b {
+      flex: 1;
+      color: #fff;
+      font-size: 20px;
+      text-shadow: 0 2px 0 rgba(20, 35, 90, .4)
+    }
+
+    .b.sel {
+      outline: 4px solid #fff;
+      outline-offset: 3px;
+      filter: brightness(1.06)
+    }
+
+    .b {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none
+    }
+
+    .sheet {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      background: rgba(20, 35, 90, .55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--n), var(--in);
+      background-blend-mode: soft-light, normal;
+      border: 2px dashed var(--stitch);
+      border-radius: 26px 26px 0 0;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px))
+    }
+
+    .sh {
+      font-weight: 700;
+      font-size: 19px;
+      margin-bottom: 12px
+    }
+
+    .shrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px
+    }
+
+    .shrow .tab {
+      font-size: 17px;
+      padding: 6px 16px
+    }
+
+    .tabs[hidden] {
+      display: none
+    }
+
+    .storybar {
+      position: relative;
+      z-index: 2;
+      padding: 0 12px 2px
+    }
+
+    .storybar[hidden] {
+      display: none
+    }
+
+    .storybar input {
+      width: 100%;
+      border-radius: 22px;
+      border: 2px dashed var(--stitch);
+      background: rgba(255, 255, 255, .88);
+      padding: 8px 14px;
+      font: 700 17px inherit;
+      font-family: inherit;
+      color: var(--ink);
+      outline: 0;
+      margin-bottom: 6px
+    }
+
+    .storybar .tabs {
+      padding: 0 0 4px
+    }
+
+    body {
+      overflow: hidden
+    }
+
+    .msgs {
+      min-height: 0
+    }
+
+    .app.kbopen #chips {
+      display: none
+    }
+
+    .field {
+      min-width: 0
+    }
+
+    .selbar .puff {
+      width: 38px;
+      height: 38px;
+      font-size: 17px;
+      gap: 0
+    }
+
+    .selbar b {
+      font-size: 17px
+    }
+
+    .selbar {
+      gap: 6px
+    }
+
+    .selbar .puff,
+    #selmode {
+      position: relative
+    }
+
+    .selbar .puff:hover::after,
+    .selbar .puff:focus-visible::after,
+    #selmode:hover::after,
+    #selmode:focus-visible::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 8px;
+      background: #1d2f6b;
+      color: #fff;
+      font: 700 13px/1 inherit;
+      font-family: inherit;
+      padding: 5px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+      z-index: 9;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .35)
+    }
+
+    .selbar .puff:first-child::after {
+      left: 0;
+      transform: none
+    }
+
+    .selbar .puff:last-child::after,
+    #selmode::after {
+      left: auto;
+      right: 0;
+      transform: none
+    }
+
+    .puff[hidden] {
+      display: none
+    }
+
+    .b {
+      touch-action: pan-y
+    }
+
+    .rq {
+      flex-basis: 100%;
+      border-left: 4px solid var(--out-edge);
+      background: rgba(29, 47, 107, .12);
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow: hidden
+    }
+
+    .rq b {
+      display: block;
+      font-size: 12px;
+      opacity: .8
+    }
+
+    .rq span {
+      display: block;
+      opacity: .85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .b.hasrx {
+      margin-bottom: 12px
+    }
+
+    .rx {
+      position: absolute;
+      bottom: -17px;
+      right: 14px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 1px 8px;
+      font-size: 15px;
+      box-shadow: 0 2px 5px rgba(20, 35, 90, .4);
+      line-height: 1.3
+    }
+
+    .b.in .rx {
+      right: auto;
+      left: 14px
+    }
+
+    .replybar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 12px 4px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 18px;
+      border-left: 5px solid #ff8cc6;
+      background: rgba(255, 255, 255, .88)
+    }
+
+    .replybar[hidden] {
+      display: none
+    }
+
+    .rbody {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.15
+    }
+
+    .rbody b {
+      display: block;
+      font-size: 13px;
+      color: #c0307a
+    }
+
+    .rbody span {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .replybar .puff {
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+      flex: none;
+      position: relative
+    }
+
+    .selbar .puff {
+      width: 34px;
+      height: 34px;
+      font-size: 16px
+    }
+
+    .selbar b {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 15px
+    }
+
+    .msgs>:first-child {
+      margin-top: auto
+    }
+
+    .app.kbopen .bar {
+      padding-bottom: 30px
+    }
+
+    #inp {
+      scroll-margin-bottom: 80px
+    }
+
+    .auth {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: auto;
+      background: var(--n), linear-gradient(160deg, var(--c1), var(--c2) 60%, var(--c3));
+      background-blend-mode: soft-light, normal
+    }
+
+    .auth[hidden] {
+      display: none
+    }
+
+    .acard {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(255, 255, 255, .92);
+      color: #1d2f6b;
+      border: 2px dashed #fff;
+      border-radius: 30px;
+      padding: 22px 20px;
+      box-shadow: 0 0 0 6px rgba(255, 255, 255, .35), 0 10px 24px rgba(20, 35, 90, .4)
+    }
+
+    .acard h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 26px
+    }
+
+    .asub {
+      margin: 2px 0 14px;
+      text-align: center;
+      font-weight: 700;
+      opacity: .7
+    }
+
+    .aseg {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px
+    }
+
+    .acard input {
+      width: 100%;
+      border-radius: 18px;
+      border: 2px solid #9fbdf5;
+      background: #fff;
+      padding: 11px 14px;
+      font: 700 17px inherit;
+      font-family: inherit;
+      color: #1d2f6b;
+      margin-bottom: 10px;
+      outline: 0
+    }
+
+    .acard input:focus {
+      border-color: #ff6fbf
+    }
+
+    .aerr {
+      min-height: 20px;
+      color: #c0307a;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px
+    }
+
+    .abtn {
+      width: 100%;
+      border: 0;
+      border-radius: 22px;
+      padding: 12px;
+      font: 700 18px inherit;
+      font-family: inherit;
+      color: #fff;
+      background: linear-gradient(#ff8cc6, #b36cff);
+      box-shadow: 0 4px 0 #7a46c4;
+      cursor: pointer
+    }
+
+    .abtn:active {
+      transform: translateY(2px)
+    }
+
+    .anote {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: .65
+    }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="dog" viewBox="0 0 100 100">
+        <path d="M14 40 20 4 48 24Z" fill="currentColor" />
+        <path d="M86 40 80 4 52 24Z" fill="currentColor" />
+        <path d="M24 32 26 14 38 24Z M76 32 74 14 62 24Z" fill="#ffd36b" />
+        <circle cx="50" cy="56" r="38" fill="currentColor" />
+        <g fill="currentColor">
+          <circle cx="16" cy="60" r="9" />
+          <circle cx="84" cy="60" r="9" />
+          <circle cx="26" cy="86" r="10" />
+          <circle cx="74" cy="86" r="10" />
+          <circle cx="50" cy="94" r="10" />
+        </g>
+        <ellipse cx="50" cy="70" rx="23" ry="18" fill="var(--muz,#ffe08a)" />
+        <ellipse cx="50" cy="60" rx="9" ry="6" fill="#2a2a4a" />
+        <circle cx="34" cy="46" r="7" fill="#fff" />
+        <circle cx="66" cy="46" r="7" fill="#fff" />
+        <circle cx="35" cy="47" r="3.5" fill="#2a2a4a" />
+        <circle cx="65" cy="47" r="3.5" fill="#2a2a4a" />
+        <path d="M40 74Q50 84 60 74" fill="none" stroke="#2a2a4a" stroke-width="3" stroke-linecap="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <div class="auth" id="auth" hidden>
+      <form class="acard" id="aform" onsubmit="return false">
+        <div style="text-align:center;font-size:46px">🐾</div>
+        <h1 id="atitle">Welcome to Fluffy</h1>
+        <p class="asub">Your all-time friend</p>
+        <div class="aseg"><button type="button" class="tab" id="amc" aria-pressed="true">Create account</button><button
+            type="button" class="tab" id="aml" aria-pressed="false">Log in</button></div>
+        <input id="au" placeholder="Username" maxlength="20" autocomplete="username" aria-label="Username">
+        <input id="ap" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"
+          aria-label="Password">
+        <div class="aerr" id="aerr" role="alert"></div>
+        <button type="submit" class="abtn" id="ago">Create account</button>
+        <p class="anote">Your account is saved on this device only.</p>
+      </form>
+    </div>
+    <span class="deco" style="top:104px;left:8px">🦇</span>
+    <span class="deco" style="top:92px;right:14px;font-size:40px">🌙</span>
+    <span class="deco" style="top:38%;left:42%;font-size:22px">⭐</span>
+    <span class="deco" style="top:56%;right:10px;font-size:34px">👻</span>
+    <span class="deco" style="top:49%;left:38%;font-size:30px">👻</span>
+    <span class="deco" style="top:20%;left:46%;font-size:22px">✨</span>
+    <svg class="dog" style="top:22%;right:6px;width:150px;height:150px;color:#7aa2f0;--muz:#ffe08a"
+      viewBox="0 0 100 100">
+      <use href="#dog" />
+    </svg>
+    <svg class="dog"
+      style="top:27%;right:104px;width:110px;height:110px;color:#ff9fc4;--muz:#fff0f5;transform:rotate(-10deg)"
+      viewBox="0 0 100 100">
+      <use href="#dog" />
+    </svg>
+    <svg class="dog"
+      style="top:46%;left:2px;width:130px;height:130px;color:#6b95ea;--muz:#ffe08a;transform:rotate(-8deg)"
+      viewBox="0 0 100 100">
+      <use href="#dog" />
+    </svg>
+    <span class="deco" style="top:56%;left:64px;font-size:56px">🎃</span>
+
+    <header>
+      <div class="puff" id="av" aria-hidden="true" style="width:50px;height:50px;cursor:default"><svg
+          viewBox="0 0 100 100" width="40" height="40" style="color:#6b95ea">
+          <use href="#dog" />
+        </svg></div>
+      <div class="who"><b id="ttl">Fluffy Hangout 🧸</b><small><span class="dot"></span><span
+            id="stt">Connecting…</span></small></div>
+      <button class="puff" id="profbtn" data-tip="Account" title="Account" aria-label="Account">👤</button>
+      <button class="puff" id="selmode" data-tip="Select messages" title="Select messages"
+        aria-label="Select messages">☑️</button>
+    </header>
+    <div class="selbar" id="selbar" hidden>
+      <button class="puff" id="selx" data-tip="Cancel" title="Cancel" aria-label="Cancel selection">✕</button>
+      <b id="selcount">0 selected</b>
+      <button class="puff" id="selall" data-tip="Select all" title="Select all" aria-label="Select all">✅</button>
+      <button class="puff" id="selreply" data-tip="Reply" title="Reply" aria-label="Reply" hidden>↩️</button>
+      <button class="puff" id="selrx" data-tip="React" title="React" aria-label="React" hidden>😊</button>
+      <button class="puff" id="selcopy" data-tip="Copy" title="Copy" aria-label="Copy">📋</button>
+      <button class="puff" id="selfwd" data-tip="Forward" title="Forward" aria-label="Forward">↪️</button>
+      <button class="puff" id="seldel" data-tip="Delete" title="Delete" aria-label="Delete">🗑</button>
+    </div>
+    <div class="sheet" id="sheet" hidden>
+      <div class="card" id="card"></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
+    <div class="storybar" id="storybar" hidden>
+      <input id="sname" placeholder="Who are you chatting with? Pick or type a name" maxlength="30" autocomplete="off"
+        aria-label="Chat partner name">
+      <nav class="tabs" id="names" aria-label="Suggested names"></nav>
+    </div>
+
+    <main class="msgs" id="msgs" aria-live="polite"></main>
+    <nav class="tabs" id="chips" aria-label="Ask Fluffy Pal to post"></nav>
+    <nav class="tabs" id="sendas" aria-label="Who is sending" hidden>
+      <button type="button" class="tab" id="asme" aria-pressed="true">🙋 Me</button>
+      <button type="button" class="tab" id="asthem" aria-pressed="false">💬 Them</button>
+      <button type="button" class="tab" id="aflip" aria-pressed="false">⇄ Switch each time</button>
+      <button type="button" class="tab" id="aclr">🧹 Clear</button>
+    </nav>
+    <div class="emo" id="emo"></div>
+
+    <div class="replybar" id="replybar" hidden>
+      <div class="rbody"><b id="rbn"></b><span id="rbt"></span></div><button type="button" class="puff" id="rbx"
+        data-tip="Cancel reply" title="Cancel reply" aria-label="Cancel reply">✕</button>
+    </div>
+    <form class="bar" id="form" onsubmit="return false">
+      <div class="field">
+        <button type="button" class="puff" id="emoBtn" aria-label="Emoji">🙂</button>
+        <input id="inp" placeholder="Type a message" autocomplete="off" aria-label="Message">
+        <button type="button" class="puff" aria-label="Fluffy keyboard" id="kbBtn">⌨️</button>
+
+      </div>
+      <button type="submit" class="puff" id="send" aria-label="Send"
+        style="width:50px;height:50px;font-size:22px">🐾</button>
+    </form>
+
+    <div class="kb off" id="kb"></div>
+  </div>
+
+  <script>
+    (function () {
+      var $ = function (i) { return document.getElementById(i) };
+      var msgsEl = $('msgs'), inp = $('inp'), kb = $('kb'), emo = $('emo'), tabs = $('tabs'), chips = $('chips'), stt = $('stt');
+      var ROOMS = [['chat', '💬', 'Chat'], ['jokes', '😂', 'Jokes'], ['facts', '🧠', 'Facts'], ['ideas', '💡', 'Ideas'], ['advice', '🫶', 'Advice'], ['story', '🎭', 'Story']];
+      var KIND = [
+        ['😂 Joke', 'Tell one fresh, clean, real-world joke about everyday life, work, school or tech. Give only the joke.'],
+        ['🧠 Fact', 'Share one surprising, well-established true fact about the real world, plus one sentence on why it matters.'],
+        ['💡 Idea', 'Suggest one specific, practical, creative idea someone could try this week (a project, habit, side hustle or gift).'],
+        ['🫶 Advice', 'Give one piece of practical, kind life advice. If it touches health, money or legal matters, remind people to check with a professional.']];
+      var SYS = 'You are Fluffy Pal, an assistant in a community chat. Answer directly and accurately. Lead with the answer. No greetings, small talk, filler, compliments or follow-up questions unless the answer needs one. Keep it short (1 to 3 sentences) unless the question needs more. Plain text, no markdown, no emojis. If you are unsure, say so briefly. Never share hateful, sexual or harmful content.';
+      var room = 'chat', db = null, user = null, me = '', unsub = null, local = {}, list = [], names = {}, busy = false, base = 'Connecting…', shift = false, sp = null;
+      function use(n) { return (window.claude && window.claude.use ? window.claude.use(n) : Promise.resolve(null)).catch(function () { return null }) }
+      function getSample() { if (!sp) sp = use('sample'); return sp }
+      function setStatus(t) { base = t; if (!busy) stt.textContent = t }
+      function setBusy(b) { busy = b; stt.textContent = b ? 'Fluffy Pal is typing…' : base;[].forEach.call(chips.children, function (c) { c.disabled = b }) }
+      function hm(ts) { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) }
+      function bubble(text, dir, name, time, id, msg) {
+        var b = document.createElement('div'); b.className = 'b ' + dir + (id && sel[id] ? ' sel' : '');
+        if (id) { b.dataset.id = id; b.tabIndex = 0; b.title = 'Press and hold to select'; bindSel(b, id) }
+        if (name) { var n = document.createElement('span'); n.className = 'nm'; n.textContent = name; b.appendChild(n) }
+        if (msg && msg.reply && msg.reply.t) { var q = document.createElement('div'); q.className = 'rq'; var qn = document.createElement('b'); qn.textContent = msg.reply.n || ''; var qt = document.createElement('span'); qt.textContent = msg.reply.t; q.appendChild(qn); q.appendChild(qt); b.appendChild(q) }
+        var t = document.createElement('span'); t.textContent = text; b.appendChild(t);
+        if (time) { var m = document.createElement('span'); m.className = 'meta'; m.textContent = time; b.appendChild(m) }
+        if (msg && msg.rx) {
+          var cnt = {}; Object.keys(msg.rx).forEach(function (k) { var e = msg.rx[k]; cnt[e] = (cnt[e] || 0) + 1 }); var ks = Object.keys(cnt);
+          if (ks.length) { var rx = document.createElement('div'); rx.className = 'rx'; rx.textContent = ks.map(function (e) { return e + (cnt[e] > 1 ? ' ' + cnt[e] : '') }).join('  '); b.appendChild(rx); b.classList.add('hasrx') }
+        }
+        msgsEl.appendChild(b);
+      }
+      function note(t) { var d = document.createElement('div'); d.className = 'note'; d.textContent = t; msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight }
+      function render() {
+        msgsEl.innerHTML = '';
+        var r = ROOMS.filter(function (x) { return x[0] == room })[0];
+        var d = document.createElement('div'); d.className = 'day'; d.textContent = room == 'story' ? 'Today' : r[1] + ' ' + r[2]; msgsEl.appendChild(d);
+        if (!list.length && room != 'story') bubble('Hello, welcome to Fluffy, your all-time friend…', 'in', 'Fluffy Pal 🐶');
+        list.forEach(function (m) {
+          var st = room == 'story', mine = st ? m.side == 'me' : (!m.ai && me && m.uid === me);
+          bubble(m.text, mine ? 'out' : 'in', (mine || st) ? '' : (m.ai ? 'Fluffy Pal 🐶' : (names[m.uid] || 'Someone')), hm(m.ts), m.id, m);
+        });
+        var ok = {}; list.forEach(function (m) { if (m.id) ok[m.id] = 1 }); Object.keys(sel).forEach(function (k) { if (!ok[k]) delete sel[k] });
+        updateBar();
+        if (!selIds().length) msgsEl.scrollTop = msgsEl.scrollHeight;
+      }
+      function resolveNames() {
+        var ids = [];
+        list.forEach(function (m) { if (m.uid && !m.ai && m.uid !== me && !(m.uid in names) && ids.indexOf(m.uid) < 0) ids.push(m.uid) });
+        if (!ids.length || !user) return;
+        ids.forEach(function (i) { names[i] = '' });
+        user.profiles(ids).then(function (p) { ids.forEach(function (i) { names[i] = (p[i] && p[i].name) || '' }); render() });
+      }
+      function open(r) {
+        sel = {}; room = r; if (unsub) { unsub(); unsub = null }
+        [].forEach.call(tabs.children, function (b) { b.setAttribute('aria-pressed', b.dataset.r == r) });
+        list = [];
+        if (db && r != 'story') {
+          unsub = db.collection('rooms/' + r + '/messages').orderBy('ts', 'desc').limit(100).onSnapshot(function (s) {
+            list = s.docs.map(function (d) { var x = d.data(); return { id: d.id, uid: String(x.uid || ''), text: String(x.text || ''), ts: +x.ts || 0, ai: !!x.ai, reply: x.reply || null, rx: x.rx || {} } }).reverse();
+            resolveNames(); render();
+          }, function () { setStatus('Chat is offline. Reload to reconnect.') });
+        } else { list = local[r] = local[r] || [] }
+        applyMode(); render();
+      }
+      function postTo(r, text, ai, off, rp) {
+        if (r == 'story') { addStory(text, 'me', off, rp); return }
+        var m = { uid: ai ? 'pal' : me, text: text, ts: Date.now() + (off || 0), ai: !!ai }; if (rp) m.reply = rp;
+        if (db) { db.collection('rooms/' + r + '/messages').add(m).catch(function () { note('Could not send. You need Contributor access to post.') }) }
+        else { m.id = 'l' + Date.now() + Math.random().toString(36).slice(2, 6); (local[r] = local[r] || []).push(m); if (r == room) { list = local[r]; render() } }
+      }
+      function post(text, ai, rp) { postTo(room, text, ai, 0, rp) }
+      var pending = null;
+      function ask(task, isReply) {
+        if (busy) { pending = [task, isReply]; return } setBusy(true);
+        getSample().then(function (s) {
+          if (!s) throw { code: 'nosample' };
+          var recent = list.slice(-10).map(function (m) { return (m.ai ? 'Pal: ' : 'Person: ') + m.text }).join('\n');
+          return s(isReply ? SYS + '\n\nRoom: ' + room + '.\nConversation so far:\n' + recent + '\n\nThe person just wrote: ' + task + '\n\nRespond directly to what they wrote. Answer questions correctly and completely. If they share a joke, fact, idea or advice, respond to it briefly. If it is a greeting or a statement, reply in one short line. Do not repeat earlier messages. If you are not sure of something, say so instead of guessing.' : SYS + '\n\nRoom: ' + room + '. Recent messages (do not repeat them):\n' + recent + '\n\nTask: ' + task, { cache: false });
+        }).then(function (r) { var x = (r && r.text || '').trim(); if (x) post(x, true) }).catch(function (e) {
+          var c = e && e.code;
+          note(c == 'nosample' ? 'Fluffy Pal needs an AI connection, which this installed version does not have yet.' : c == 'not_granted' ? 'Fluffy Pal needs your OK to answer. Reload and tap allow.' : c == 'rate_limited' ? 'Too many requests. Wait a moment.' : 'Fluffy Pal could not answer. Try again.');
+        }).then(function () { setBusy(false); if (pending) { var p = pending; pending = null; ask(p[0], p[1]) } });
+      }
+      function send() {
+        var v = inp.value.trim().slice(0, 500); if (!v) return;
+        inp.value = ''; var rp = replyTo; clearReply(); if (room == 'story') { postStory(v, rp); return } post(v, false, rp);
+        var q = /^@pal\b/i.test(v), isQ = /\?\s*$/.test(v) || /^(who|what|when|where|why|how|can|could|is|are|do|does|should|tell|give|explain)\b/i.test(v);
+        ask(v.replace(/^@pal\s*/i, ''), true);
+      }
+      var sel = {}, selMode = false;
+      function selIds() { return Object.keys(sel) }
+      function selMsgs() { return list.filter(function (m) { return m.id && sel[m.id] }) }
+      function mark() { [].forEach.call(msgsEl.querySelectorAll('.b[data-id]'), function (e) { e.classList.toggle('sel', !!sel[e.dataset.id]) }) }
+      function toggle(id) { if (sel[id]) delete sel[id]; else sel[id] = 1; mark(); updateBar() }
+      function updateBar() { var n = selIds().length; $('selbar').hidden = !(n || selMode); $('selcount').textContent = n + ' selected'; $('selmode').setAttribute('aria-pressed', selMode); $('selreply').hidden = $('selrx').hidden = n != 1 }
+      function clearSel() { sel = {}; selMode = false; mark(); updateBar() }
+      function bindSel(b, id) {
+        var t = null, x = 0, y = 0, dx = 0, sw = false;
+        b.addEventListener('pointerdown', function (e) { x = e.clientX; y = e.clientY; t = setTimeout(function () { t = null; b.dataset.lp = '1'; toggle(id) }, 450) });
+        b.addEventListener('pointermove', function (e) {
+          dx = e.clientX - x; var dy = e.clientY - y;
+          if (t && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { clearTimeout(t); t = null }
+          if (!selIds().length && !selMode && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) { sw = true; b.style.transition = 'none'; b.style.transform = 'translateX(' + Math.max(0, Math.min(dx, 80)) + 'px)' }
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+          b.addEventListener(ev, function () {
+            if (t) { clearTimeout(t); t = null }
+            if (sw) {
+              sw = false; b.style.transition = 'transform .15s'; b.style.transform = ''; b.dataset.lp = '1';
+              if (dx > 60) { var mm = list.filter(function (z) { return z.id === id })[0]; if (mm) setReply(mm) }
+            }
+          })
+        });
+        b.addEventListener('click', function () { if (b.dataset.lp) { delete b.dataset.lp; return } if (selIds().length || selMode) toggle(id) });
+        b.addEventListener('keydown', function (e) { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); toggle(id) } });
+        b.addEventListener('contextmenu', function (e) { e.preventDefault(); if (!b.dataset.lp && !sel[id]) { b.dataset.lp = '1'; toggle(id) } });
+      }
+      function sheet(title, opts) {
+        var card = $('card'); card.innerHTML = '';
+        var h = document.createElement('div'); h.className = 'sh'; h.textContent = title; card.appendChild(h);
+        var row = document.createElement('div'); row.className = 'shrow'; card.appendChild(row);
+        opts.concat([['Cancel', function () { }]]).forEach(function (o) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = o[0]; b.onclick = function () { $('sheet').hidden = true; o[1]() }; row.appendChild(b) });
+        $('sheet').hidden = false;
+      }
+      $('sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true });
+      function copyText(t) {
+        function fb() { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy') } catch (e) { } a.remove(); return ok }
+        function done(ok) { note(ok ? 'Copied' : 'Could not copy. Select the text and copy it manually.'); if (ok) clearSel() }
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function () { done(true) }, function () { done(fb()) }) } else done(fb());
+      }
+      var replyTo = null;
+      function nameOf(m) {
+        if (room == 'story') return m.side == 'me' ? 'You' : (storyName || 'Them');
+        return m.ai ? 'Fluffy Pal' : ((!m.ai && me && m.uid === me) ? 'You' : (names[m.uid] || 'Someone'));
+      }
+      function setReply(m) {
+        replyTo = { n: nameOf(m), t: String(m.text).slice(0, 100) };
+        $('rbn').textContent = replyTo.n; $('rbt').textContent = replyTo.t; $('replybar').hidden = false; inp.focus();
+      }
+      function clearReply() { replyTo = null; $('replybar').hidden = true }
+      $('rbx').onclick = clearReply;
+      function react(m, e) {
+        var key = me || 'me', rx = Object.assign({}, m.rx || {});
+        if (e === null || rx[key] === e) delete rx[key]; else rx[key] = e;
+        if (db && room != 'story') { db.doc('rooms/' + room + '/messages/' + m.id).update({ rx: rx }).catch(function () { note('Could not add reaction.') }) }
+        else { m.rx = rx; if (room == 'story') saveStory(); render() }
+      }
+      $('selreply').onclick = function () { var ms = selMsgs(); if (ms.length == 1) { var m = ms[0]; clearSel(); setReply(m) } };
+      $('selrx').onclick = function () {
+        var ms = selMsgs(); if (ms.length != 1) return; var m = ms[0];
+        sheet('React', ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '🎉'].map(function (e) { return [e, function () { react(m, e); clearSel() }] }).concat([['Remove mine', function () { react(m, null); clearSel() }]]));
+      };
+      $('selx').onclick = clearSel;
+      $('profbtn').onclick = function () {
+        var A = window.fluffyAuth; if (!A) return;
+        sheet('Signed in as ' + A.user, [['🚪 Log out', A.logout], ['🗑 Delete account', function () { sheet('Delete this account and its saved chats on this device?', [['🗑 Delete', A.remove]]) }]]);
+      };
+      $('selmode').onclick = function () { selMode = !selMode; if (!selMode) sel = {}; mark(); updateBar() };
+      $('selall').onclick = function () { list.forEach(function (m) { if (m.id) sel[m.id] = 1 }); mark(); updateBar() };
+      $('selcopy').onclick = function () { copyText(selMsgs().map(function (m) { return m.text }).join('\n')) };
+      $('selfwd').onclick = function () {
+        var ms = selMsgs(); if (!ms.length) return;
+        sheet('Forward to…', ROOMS.map(function (r) {
+          return [r[1] + ' ' + r[2], function () {
+            ms.forEach(function (m, i) { postTo(r[0], '↪ ' + m.text, false, i) }); clearSel(); note('Forwarded to ' + r[2]);
+          }]
+        }));
+      };
+      $('seldel').onclick = function () {
+        var ms = selMsgs(), ok = ms.filter(function (m) { return room == 'story' || m.ai || m.uid === me });
+        if (!ok.length) { note('You can only delete your own messages and Pal’s.'); return }
+        sheet('Delete ' + ok.length + ' message' + (ok.length > 1 ? 's' : '') + (ok.length < ms.length ? ' (only yours and Pal’s)' : '') + '?', [['🗑 Delete', function () {
+          ok.forEach(function (m) {
+            if (db && room != 'story') { db.doc('rooms/' + room + '/messages/' + m.id).delete().catch(function () { note('Could not delete a message.') }) }
+            else { local[room] = (local[room] || []).filter(function (x) { return x.id !== m.id }); list = local[room] }
+          });
+          sel = {}; selMode = false; if (!db || room == 'story') { if (room == 'story') saveStory(); render() } else updateBar();
+        }]]);
+      };
+      var SK = 'fluffy-story-' + (function () { try { return localStorage.getItem('fluffy-session') || '' } catch (e) { return '' } })();
+      var storyName = '', who = 'me', flip = false, storyLive = false, avHTML = $('av').innerHTML;
+      try { var sd = JSON.parse(localStorage.getItem(SK) || 'null'); if (sd) { storyName = String(sd.name || ''); local.story = Array.isArray(sd.msgs) ? sd.msgs : [] } } catch (e) { }
+      function saveStory() { try { localStorage.setItem(SK, JSON.stringify({ name: storyName, msgs: local.story || [] })) } catch (e) { } }
+      function addStory(text, side, off, rp) {
+        var m = { id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), uid: '', text: text, ts: Date.now() + (off || 0), ai: false, side: side }; if (rp) m.reply = rp;
+        (local.story = local.story || []).push(m); saveStory();
+        if (room == 'story') { list = local.story; render() }
+      }
+      function postStory(v, rp) { addStory(v, who, 0, rp); if (flip) { who = who == 'me' ? 'them' : 'me'; updateWho() } }
+      function updateWho() {
+        $('asme').setAttribute('aria-pressed', who == 'me'); $('asthem').setAttribute('aria-pressed', who == 'them');
+        $('aflip').setAttribute('aria-pressed', flip);
+        $('asthem').textContent = '💬 ' + (storyName || 'Them');
+        if (room == 'story') inp.placeholder = 'Type as ' + (who == 'me' ? 'yourself' : (storyName || 'them'));
+      }
+      function applyMode() {
+        var st = room == 'story';
+        if (!st) storyLive = false; var live = st && storyLive;
+        $('storybar').hidden = !st || live; chips.hidden = st; $('sendas').hidden = !st || live; tabs.hidden = live;
+        $('ttl').textContent = st ? (storyName || 'Chat partner') : 'Fluffy Hangout 🧸';
+        stt.textContent = st ? 'online' : base;
+        var av = $('av');
+        if (st) { av.textContent = (storyName || '?').trim().charAt(0).toUpperCase() || '?'; av.style.fontSize = '24px'; av.style.fontWeight = '700'; av.style.color = '#fff' }
+        else { av.innerHTML = avHTML; av.style.fontSize = '' }
+        if (!st) inp.placeholder = 'Type a message';
+        if ($('sname').value !== storyName) $('sname').value = storyName; updateWho();
+      }
+      $('sname').addEventListener('input', function () { storyName = this.value.slice(0, 30); saveStory(); applyMode(); this.focus() });
+      ['Mum', 'Dad', 'Bestie', 'Crush', 'Boss', 'Ex 🧸'].forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = n; b.onclick = function () { storyName = n; saveStory(); applyMode() }; $('names').appendChild(b) });
+      function goLive() {
+        if (!storyName.trim()) { note('Choose a name first.'); return }
+        storyLive = true; try { location.hash = 'chatting' } catch (e) { }
+        applyMode();
+      }
+      function endLive() {
+        if (!storyLive) return;
+        storyLive = false;
+        try { if (location.hash) history.replaceState(null, '', location.pathname + location.search) } catch (e) { }
+        applyMode();
+      }
+      function backCheck() { if (storyLive && location.hash !== '#chatting') { storyLive = false; applyMode() } }
+      window.addEventListener('hashchange', backCheck); window.addEventListener('popstate', backCheck);
+      document.querySelector('.who').addEventListener('click', endLive);
+      $('asme').onclick = function () { who = 'me'; updateWho(); goLive() };
+      $('asthem').onclick = function () { who = 'them'; updateWho(); goLive() };
+      $('aflip').onclick = function () { flip = !flip; updateWho(); if (flip) goLive() };
+      $('aclr').onclick = function () { sheet('Clear this story chat?', [['🧹 Clear', function () { local.story = []; saveStory(); sel = {}; list = local.story; render() }]]) };
+      var appEl = document.querySelector('.app');
+      function fit() { if (!selIds().length) msgsEl.scrollTop = msgsEl.scrollHeight }
+      inp.addEventListener('pointerdown', function () { appEl.classList.add('kbopen') });
+      inp.addEventListener('focus', function () { appEl.classList.add('kbopen');[0, 120, 300, 600, 1000].forEach(function (t) { setTimeout(function () { try { inp.scrollIntoView({ block: 'nearest' }) } catch (e) { } fit() }, t) }) });
+      inp.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== inp) { appEl.classList.remove('kbopen'); fit() } }, 200) });
+      $('send').addEventListener('mousedown', function (e) { e.preventDefault() });
+      if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+      window.addEventListener('resize', fit);
+      fit();
+      $('form').addEventListener('submit', send);
+      ROOMS.forEach(function (r) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.dataset.r = r[0]; b.textContent = r[1] + ' ' + r[2]; b.onclick = function () { open(r[0]) }; tabs.appendChild(b) });
+      KIND.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = k[0]; b.title = 'Ask Fluffy Pal to post one'; b.onclick = function () { ask(k[1]) }; chips.appendChild(b) });
+      $('emoBtn').onclick = function () { emo.classList.toggle('on') };
+      ['😊', '😂', '🥰', '😭', '🐾', '🎃', '👻', '🦇', '🌙', '⭐', '💖', '🧸'].forEach(function (e) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.onclick = function () { ins(e) }; emo.appendChild(b);
+      });
+      function ins(s) { var a = inp.selectionStart, b = inp.selectionEnd; if (a == null) { inp.value += s; return } inp.value = inp.value.slice(0, a) + s + inp.value.slice(b); inp.selectionStart = inp.selectionEnd = a + s.length; inp.focus() }
+      function del() { var a = inp.selectionStart, b = inp.selectionEnd; if (a == null) { inp.value = inp.value.slice(0, -1); return } if (a != b) { inp.value = inp.value.slice(0, a) + inp.value.slice(b); inp.selectionStart = inp.selectionEnd = a } else if (a > 0) { inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); inp.selectionStart = inp.selectionEnd = a - 1 } inp.focus() }
+      function key(label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = 'k ' + (cls || ''); b.textContent = label; b.onmousedown = function (e) { e.preventDefault() }; b.onclick = fn; return b }
+      function buildKb() {
+        kb.innerHTML = '';
+        var tl = document.createElement('div'); tl.className = 'tools';
+        [['⊞', 'Hide keyboard', function () { kb.classList.add('off'); inp.removeAttribute('inputmode'); inp.blur() }], ['☺'], ['GIF'], ['📋'], ['⚙'], ['⋮⋮'], ['🎤']].forEach(function (a) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 't'; b.textContent = a[0]; if (a[1]) b.title = a[1]; if (a[2]) b.onclick = a[2]; tl.appendChild(b)
+        });
+        kb.appendChild(tl);
+        ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach(function (r, i) {
+          var d = document.createElement('div'); d.className = 'row';
+          if (i == 3) d.appendChild(key('⇧', function () { shift = !shift; buildKb() }, 'wide'));
+          r.split('').forEach(function (c) {
+            var ch = shift && i > 0 ? c.toUpperCase() : c;
+            var cls = '90wo'.indexOf(c) > -1 ? 'pink' : ('ruhlcvx'.indexOf(c) > -1 ? 'cream' : '');
+            var k = key(cls == 'pink' ? '🐾' : ch, function () { ins(ch); if (shift) { shift = false; buildKb() } }, cls); k.setAttribute('aria-label', ch); d.appendChild(k)
+          });
+          if (i == 3) d.appendChild(key('⌫', del, 'wide'));
+          kb.appendChild(d);
+        });
+        var l = document.createElement('div'); l.className = 'row';
+        l.appendChild(key(',', function () { ins(',') }));
+        l.appendChild(key('space', function () { ins(' ') }, 'space'));
+        l.appendChild(key('.', function () { ins('.') }));
+        l.appendChild(key('↵', send, 'wide pink'));
+        kb.appendChild(l);
+      }
+      $('kbBtn').onclick = function () {
+        if (kb.classList.contains('off')) { kb.classList.remove('off'); buildKb(); inp.setAttribute('inputmode', 'none') }
+        else { kb.classList.add('off'); inp.removeAttribute('inputmode') }
+        inp.blur(); inp.focus();
+      };
+      buildKb(); open('chat');
+      Promise.all([use('db'), use('user')]).then(function (a) {
+        db = a[0]; user = a[1];
+        return user && user.id ? user.id() : null;
+      }).then(function (id) {
+        me = id || '';
+        setStatus(db ? 'Live with everyone here' : 'Offline mode: chats stay on this device');
+        open(room);
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      function get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+      function put(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
+      var accts = {}; try { accts = JSON.parse(get('fluffy-accts') || '{}') || {} } catch (e) { accts = {} }
+      var user = get('fluffy-session');
+      function logout() { try { localStorage.removeItem('fluffy-session') } catch (e) { } location.reload() }
+      function remove() { delete accts[user]; put('fluffy-accts', JSON.stringify(accts)); try { localStorage.removeItem('fluffy-story-' + user); localStorage.removeItem('fluffy-session') } catch (e) { } location.reload() }
+      if (user && accts[user]) { window.fluffyAuth = { user: user, logout: logout, remove: remove }; return }
+      var $ = function (i) { return document.getElementById(i) }, mode = 'create';
+      $('auth').hidden = false;
+      function setMode(m) { mode = m; $('amc').setAttribute('aria-pressed', m == 'create'); $('aml').setAttribute('aria-pressed', m == 'login'); $('ago').textContent = m == 'create' ? 'Create account' : 'Log in'; $('ap').autocomplete = m == 'create' ? 'new-password' : 'current-password'; $('aerr').textContent = '' }
+      $('amc').onclick = function () { setMode('create') }; $('aml').onclick = function () { setMode('login') };
+      function hash(pw, salt) {
+        if (window.crypto && crypto.subtle && window.TextEncoder) {
+          var enc = new TextEncoder();
+          return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+            return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, k, 256)
+          }).then(function (b) {
+            return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2) }).join('')
+          });
+        }
+        var h = 5381; (salt + pw).split('').forEach(function (c) { h = ((h << 5) + h + c.charCodeAt(0)) >>> 0 }); return Promise.resolve('x' + h);
+      }
+      function err(t) { $('aerr').textContent = t }
+      function done(u) { put('fluffy-session', u); location.reload() }
+      $('aform').addEventListener('submit', function () {
+        var u = $('au').value.trim().toLowerCase(), pw = $('ap').value;
+        if (!/^[a-z0-9_.-]{3,20}$/.test(u)) { err('Username: 3 to 20 letters, numbers, dot, dash or underscore.'); return }
+        if (pw.length < 6) { err('Password must be at least 6 characters.'); return }
+        if (mode == 'create') {
+          if (accts[u]) { err('That username is already taken on this device.'); return }
+          var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          hash(pw, salt).then(function (h) { accts[u] = { salt: salt, hash: h }; put('fluffy-accts', JSON.stringify(accts)); done(u) });
+        } else {
+          var a = accts[u]; if (!a) { err('Wrong username or password.'); return }
+          hash(pw, a.salt).then(function (h) { if (h === a.hash) done(u); else err('Wrong username or password.') });
+        }
+      });
+    })();
+  </script>
+  <script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () { }) }) }</script>
+</body>
+
+</html>
